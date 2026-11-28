@@ -1907,7 +1907,8 @@ lazy-load.crypto-screener-widget {
        screen and (min-width: 701px) and (max-width: 1366px) and (pointer: coarse) {
     #portfolio {
         /* Leave room for the header, the chart labels and the bottom bar. */
-        --portfolio-chart-height: clamp(84px, calc((100dvh - 420px) / 2), 180px);
+        --portfolio-chart-height: clamp(72px, calc((100dvh - 450px) / 2), 180px);
+        --portfolio-level-chart-height: clamp(64px, 14dvh, 110px);
     }
 
     #chartPortfolioInfo,
@@ -1917,7 +1918,16 @@ lazy-load.crypto-screener-widget {
     }
 
     #portfolio .portfolio-level-chart {
-        flex-basis: min(132px, var(--portfolio-chart-height));
+        flex-basis: var(--portfolio-level-chart-height);
+    }
+
+    #portfolio .portfolio-level-chart canvas {
+        max-height: var(--portfolio-level-chart-height);
+        max-width: 100%;
+        inset-block: 0;
+        inset-inline-start: 50%;
+        margin-block: auto;
+        transform: translateX(-50%);
     }
 
     #portfolio p {

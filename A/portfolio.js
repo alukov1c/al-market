@@ -169,7 +169,7 @@
     if (!combinedStrength) combinedStrength = new Chart(canvas, {
       type: 'scatter',
       data: { datasets: [{
-        data: [], label: 'Agregirana jačina', showLine: false, pointRadius: 3,
+        data: [], label: 'Agregirana jačina', showLine: true, borderWidth: 2, pointRadius: 3,
         pointBackgroundColor: ({ raw }) => strengthColor(raw?.y),
         pointBorderColor: ({ raw }) => strengthColor(raw?.y)
       }] },
@@ -204,7 +204,9 @@
       series.data.push({ x: p.sampledAt, y: p.strength });
     }
     series.data = series.data.filter(point => point.x >= Date.now() - 12 * 3600000).slice(-14400);
-    const current = hasValue ? series.data.at(-1)?.y : null;
+    const latest = series.data.at(-1)?.y;
+    if (Number.isFinite(latest)) series.borderColor = strengthColor(latest);
+    const current = hasValue ? latest : null;
     const strengthValue = $('combinedStrengthValue');
     strengthValue.textContent = Number.isFinite(current) ? number(current) + '%' : '—';
     strengthValue.style.color = Number.isFinite(current) ? strengthColor(current) : '';
