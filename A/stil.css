@@ -1791,6 +1791,32 @@ lazy-load.crypto-screener-widget {
     display: contents;
 }
 
+.portfolio-chart-reading {
+    display: block;
+    text-align: right;
+    white-space: nowrap;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+@media screen and (min-width: 701px) and (max-width: 1000px) {
+    #portfolio > :is(#portfolioA, #portfolioB) {
+        align-self: stretch;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    #portfolio .portfolio-level-chart {
+        position: relative;
+        flex: 1 0 220px;
+    }
+
+    #portfolio :is(#portfolioStrengthLabelA, #portfolioStrengthLabelB) {
+        margin-block-start: 12px;
+    }
+}
+
 #portfolio textarea {
     max-width: 100%;
 }

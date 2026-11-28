@@ -148,7 +148,7 @@
                     <b>Portfolio A</b>
                 </div>
 
-                <div>
+                <div class="portfolio-level-chart">
                     <canvas id="chartP2" height="150"></canvas>
                 </div>
 
@@ -174,18 +174,20 @@
             <div id="portfolioInfo">
 
                 <div>
-                    <b>Portfolio A && B</b>
+                    <b>Portfolio A i B</b>
                 </div>
 
                 <div>
+                    <output id="combinedPortfolioChange" class="portfolio-chart-reading" aria-label="Promena ukupne vrednosti portfolija">—</output>
                     <canvas id="chartPortfolioInfo" height="180"></canvas>
                 </div>
 
                 <div>
-                    <b>Agregirana jačina portfolija A &amp;&amp; B</b>
+                    <b>Agregirana jačina portfolija A i B</b>
                 </div>
 
                 <div>
+                    <output class="portfolio-chart-reading" aria-label="Agregirana jačina i njena promena"><span id="combinedStrengthValue">—</span>; <span id="combinedStrengthChange">—</span></output>
                     <canvas id="chartPortfolioStrength" height="180" role="img" aria-label="Agregirana jačina portfolija A i B tokom vremena"></canvas>
                     <p id="portfolioStrengthStatus">Čekanje podataka o jačini portfolija</p>
                 </div>
@@ -240,7 +242,7 @@
                     <b>Portfolio B</b>
                 </div>
 
-                <div>
+                <div class="portfolio-level-chart">
                     <canvas id="chartPB" height="150"></canvas>
                 </div>
 

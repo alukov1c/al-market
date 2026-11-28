@@ -3,7 +3,6 @@
   const charts = {};
   let combined;
   let combinedStrength;
-  let lastSample = null;
   const labels = { waiting: 'Čekanje terminala', error: 'Podaci nisu dostupni', stale: 'Podaci su zastareli', disconnected: 'Terminal nije povezan', offline: 'Server nije dostupan' };
   const number = value => Number.isFinite(value) ? value.toFixed(2) : '—';
 
@@ -103,6 +102,13 @@
     const width = context.measureText(legend.textContent).width;
     if (available > 0 && width > 0) legend.style.fontSize = Math.min(12, 12 * available / (width + 2)) + 'px';
   }
+  function renderChange(field, previous, current) {
+    const change = Number.isFinite(previous) && previous !== 0 && Number.isFinite(current)
+      ? (current - previous) / Math.abs(previous) * 100 : null;
+    const rounded = Number.isFinite(change) ? Number(change.toFixed(2)) : null;
+    field.textContent = rounded === null ? '—' : (rounded > 0 ? '+' : '') + number(rounded) + '%';
+    field.style.color = rounded > 0 ? '#16a34a' : rounded < 0 ? '#dc2626' : '#2563eb';
+  }
   function renderCombined(p) {
     if (!window.Chart) return;
     if (!combined) combined = new Chart($('chartPortfolioInfo'), {
@@ -130,7 +136,7 @@
         combined.update('none');
       });
       legend.setAttribute('aria-pressed', 'true');
-      $('chartPortfolioInfo').before(legend);
+      $('combinedPortfolioChange').before(legend);
       new ResizeObserver(fitCombinedLegend).observe(legend);
     }
     legend.textContent = series.label;
@@ -138,11 +144,13 @@
     const dataset = series;
     legend.style.setProperty('--legend-color', typeof dataset.borderColor === 'string' ? dataset.borderColor : '#36a2eb');
     $('chartPortfolioInfo').title = series.label + (p.usesLastQuote ? ' — izvorno vreme brokerskog servera' : '');
-    if (p.value !== null && p.sampledAt !== lastSample) {
-      series.data.push({ x: p.sampledAt, y: p.value }); lastSample = p.sampledAt;
+    const hasValue = Number.isFinite(p.value) && Number.isFinite(p.sampledAt);
+    if (hasValue && (!series.data.length || p.sampledAt > series.data.at(-1).x)) {
+      series.data.push({ x: p.sampledAt, y: p.value });
       combined.options.scales.y.suggestedMin = p.value - 5; combined.options.scales.y.suggestedMax = p.value + 5;
     }
     series.data = series.data.filter(point => point.x >= Date.now() - 12 * 3600000).slice(-14400);
+    renderChange($('combinedPortfolioChange'), series.data.at(-2)?.y, hasValue ? series.data.at(-1)?.y : null);
     combined.update('none');
   }
   function strengthColor(value) {
@@ -158,9 +166,9 @@
     $('portfolioStrengthStatus').hidden = hasValue;
     if (!window.Chart) return;
     if (!combinedStrength) combinedStrength = new Chart(canvas, {
-      type: 'line',
+      type: 'scatter',
       data: { datasets: [{
-        data: [], label: 'Agregirana jačina', borderColor: '#64748b', borderWidth: 1, pointRadius: 3,
+        data: [], label: 'Agregirana jačina', showLine: false, pointRadius: 3,
         pointBackgroundColor: ({ raw }) => strengthColor(raw?.y),
         pointBorderColor: ({ raw }) => strengthColor(raw?.y)
       }] },
@@ -193,10 +201,13 @@
     const last = series.data.at(-1);
     if (hasValue && (!last || p.sampledAt > last.x)) {
       series.data.push({ x: p.sampledAt, y: p.strength });
-    } else if (!hasValue && last && last.y !== null) {
-      series.data.push({ x: last.x + 1, y: null });
     }
     series.data = series.data.filter(point => point.x >= Date.now() - 12 * 3600000).slice(-14400);
+    const current = hasValue ? series.data.at(-1)?.y : null;
+    const strengthValue = $('combinedStrengthValue');
+    strengthValue.textContent = Number.isFinite(current) ? number(current) + '%' : '—';
+    strengthValue.style.color = Number.isFinite(current) ? strengthColor(current) : '';
+    renderChange($('combinedStrengthChange'), series.data.at(-2)?.y, current);
     combinedStrength.update('none');
   }
   function displayPublisher(status) {
@@ -275,6 +286,7 @@
       setAvailability(false);
       ['A', 'B'].forEach(id => renderPortfolio({ id, state: 'offline' }));
       if (combinedStrength) renderCombinedStrength({});
+      renderChange($('combinedPortfolioChange'), null, null);
       if (combined) { combined.data.datasets[0].label = 'Ukupno (CHF) — server nije dostupan'; combined.update('none'); }
     } finally { setTimeout(refresh, 3000); }
   }
