@@ -99,3 +99,21 @@ test('Combined quote timestamp uses CHF conversion, not position conversion', ()
  assert.equal(result.combined.value,175);
  assert.equal(result.combined.quoteTime,'2026.09.25 23:56:46');
 }));
+
+
+test('Combined strength weights exposure after converting both portfolios to CHF', () => fixture(async c => {
+  const positions = { schemaVersion: 2, positionsComplete: true, positionCount: 1, positions: [] };
+  const a = sample({ ...positions, equity: 100, marketValue: 100 });
+  const b = sample({ ...positions, portfolio: 'B', platform: 'MT4', currency: 'AUD',
+    equity: 100, marketValue: 600, fxToCHF: 0.5 });
+  await put(c, 'A', a);
+  await put(c, 'B', b);
+  assert.equal((await snapshot(c)).combined.strength, 37.5);
+  await put(c, 'B', { ...b, positionsComplete: false });
+  assert.equal((await snapshot(c)).combined.strength, null);
+  await put(c, 'B', { ...b, fxToCHF: null });
+  assert.equal((await snapshot(c)).combined.strength, null);
+  await put(c, 'A', { ...a, marketValue: 0 });
+  await put(c, 'B', { ...b, marketValue: 0 });
+  assert.equal((await snapshot(c)).combined.strength, null);
+}));

@@ -2,6 +2,7 @@
   const $ = id => document.getElementById(id);
   const charts = {};
   let combined;
+  let combinedStrength;
   let lastSample = null;
   const labels = { waiting: 'Čekanje terminala', error: 'Podaci nisu dostupni', stale: 'Podaci su zastareli', disconnected: 'Terminal nije povezan', offline: 'Server nije dostupan' };
   const number = value => Number.isFinite(value) ? value.toFixed(2) : '—';
@@ -144,6 +145,60 @@
     series.data = series.data.filter(point => point.x >= Date.now() - 12 * 3600000).slice(-14400);
     combined.update('none');
   }
+  function strengthColor(value) {
+    if (value > 100) return '#16a34a';
+    if (value === 100) return '#2563eb';
+    if (value >= 75) return '#eab308';
+    if (value >= 50) return '#f97316';
+    return '#dc2626';
+  }
+  function renderCombinedStrength(p) {
+    const canvas = $('chartPortfolioStrength');
+    const hasValue = Number.isFinite(p.strength) && Number.isFinite(p.sampledAt);
+    $('portfolioStrengthStatus').hidden = hasValue;
+    if (!window.Chart) return;
+    if (!combinedStrength) combinedStrength = new Chart(canvas, {
+      type: 'line',
+      data: { datasets: [{
+        data: [], label: 'Agregirana jačina', borderColor: '#64748b', borderWidth: 1, pointRadius: 3,
+        pointBackgroundColor: ({ raw }) => strengthColor(raw?.y),
+        pointBorderColor: ({ raw }) => strengthColor(raw?.y)
+      }] },
+      plugins: [{
+        id: 'strengthReference',
+        beforeDatasetsDraw({ ctx, chartArea, scales }) {
+          const { left, right, bottom } = chartArea;
+          const y = scales.y.getPixelForValue(100);
+          ctx.save();
+          ctx.fillStyle = 'rgba(54, 162, 235, 0.18)';
+          ctx.fillRect(left, y, right - left, bottom - y);
+          ctx.fillStyle = '#2563eb';
+          ctx.fillRect(left, y - 0.5, right - left, 1);
+          ctx.restore();
+        }
+      }],
+      options: {
+        responsive: true, maintainAspectRatio: false, parsing: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: { callbacks: { label: ({ parsed }) => number(parsed.y) + ' %' } }
+        },
+        scales: {
+          x: { type: 'time', time: { unit: 'minute' }, title: { display: true, text: 'Vreme' } },
+          y: { suggestedMin: 0, suggestedMax: 110, ticks: { callback: value => value + ' %' } }
+        }
+      }
+    });
+    const series = combinedStrength.data.datasets[0];
+    const last = series.data.at(-1);
+    if (hasValue && (!last || p.sampledAt > last.x)) {
+      series.data.push({ x: p.sampledAt, y: p.strength });
+    } else if (!hasValue && last && last.y !== null) {
+      series.data.push({ x: last.x + 1, y: null });
+    }
+    series.data = series.data.filter(point => point.x >= Date.now() - 12 * 3600000).slice(-14400);
+    combinedStrength.update('none');
+  }
   function displayPublisher(status) {
     const field = $('portfolioLastActive');
     const label = $('portfolioLastActiveMessage');
@@ -197,6 +252,7 @@
       styleFields();
       Object.values(charts).forEach(chart => chart.resize());
       if (combined) combined.resize();
+      if (combinedStrength) combinedStrength.resize();
     }
   }
   async function refresh() {
@@ -210,11 +266,15 @@
         Date.now() - p.exportedAt <= 30000 && p.exportedAt - Date.now() <= 5000));
       setAvailability(available);
       data.portfolios.forEach(renderPortfolio);
-      try { renderCombined(data.combined); }
+      try {
+        renderCombined(data.combined);
+        renderCombinedStrength(available ? data.combined : {});
+      }
       catch { $('chartPortfolioInfo').title = 'Grafikon nije dostupan; proveriti učitavanje Chart.js vremenskog adaptera.'; }
     } catch {
       setAvailability(false);
       ['A', 'B'].forEach(id => renderPortfolio({ id, state: 'offline' }));
+      if (combinedStrength) renderCombinedStrength({});
       if (combined) { combined.data.datasets[0].label = 'Ukupno (CHF) — server nije dostupan'; combined.update('none'); }
     } finally { setTimeout(refresh, 3000); }
   }

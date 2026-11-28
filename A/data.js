@@ -42,6 +42,7 @@ export async function readPortfolio(id, settings, config, now = Date.now()) {
       strengthQuoteTime: typeof raw.positionsFxQuoteTime === 'string' && /^\d{4}\.\d{2}\.\d{2} \d{2}:\d{2}:\d{2}$/.test(raw.positionsFxQuoteTime) ? raw.positionsFxQuoteTime : null,
       conversionUsesLastQuote: lastQuote && conversionAgeSeconds > 120,
       strengthUsesLastQuote: lastQuote && positionsFxAgeSeconds > 120,
+      marketValueCHF: rate !== null && raw.positionsComplete === true && finite(raw.marketValue) ? raw.marketValue * rate : null,
       equityCHF: rate === null ? null : raw.equity * rate,
       strength: raw.positionsComplete === true && finite(raw.marketValue) && raw.marketValue > 0 ? raw.equity / raw.marketValue * 100 : null };
   } catch (error) {
@@ -51,9 +52,13 @@ export async function readPortfolio(id, settings, config, now = Date.now()) {
 export async function snapshot(config) {
   const portfolios = await Promise.all(Object.entries(config.portfolios).map(([id, settings]) => readPortfolio(id, settings, config)));
   const ready = portfolios.every(p => p.state === 'live' && Number.isFinite(p.equityCHF));
+  const value = ready ? portfolios.reduce((sum, p) => sum + p.equityCHF, 0) : null;
+  const marketValueCHF = ready && portfolios.every(p => finite(p.marketValueCHF))
+    ? portfolios.reduce((sum, p) => sum + p.marketValueCHF, 0) : null;
+  const strength = marketValueCHF > 0 ? value / marketValueCHF * 100 : null;
   const quoteTimes = portfolios.filter(p => p.currency !== 'CHF').map(p => p.conversionQuoteTime);
   const quoteTime = ready && quoteTimes.length && quoteTimes.every(Boolean) ? quoteTimes.sort()[0] : null;
-  return { portfolios, combined: { currency: 'CHF', quoteTime, usesLastQuote: portfolios.some(p => p.conversionUsesLastQuote), quoteAgeSeconds: Math.max(0, ...portfolios.map(p => p.conversionAgeSeconds || 0)), value: ready ? portfolios.reduce((sum, p) => sum + p.equityCHF, 0) : null,
+  return { portfolios, combined: { currency: 'CHF', quoteTime, usesLastQuote: portfolios.some(p => p.conversionUsesLastQuote), quoteAgeSeconds: Math.max(0, ...portfolios.map(p => p.conversionAgeSeconds || 0)), value, strength: finite(strength) ? strength : null,
     sampledAt: ready ? Math.max(...portfolios.map(p => p.exportedAt)) : null } };
 }
 
