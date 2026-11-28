@@ -1920,9 +1920,12 @@ lazy-load.crypto-screener-widget {
         flex-basis: min(132px, var(--portfolio-chart-height));
     }
 
+    
+    /*
     #portfolio .portfolio-level-chart canvas {
         scale: 0.95;
     }
+    */
 
     #portfolio p {
         margin-block: 6px;
