@@ -1902,6 +1902,34 @@ lazy-load.crypto-screener-widget {
     }
 }
 
+
+@media screen and (min-width: 701px) and (max-width: 1000px),
+       screen and (min-width: 701px) and (max-width: 1366px) and (pointer: coarse) {
+    #portfolio {
+        /* Leave room for the header, the chart labels and the bottom bar. */
+        --portfolio-chart-height: clamp(84px, calc((100dvh - 420px) / 2), 180px);
+    }
+
+    #chartPortfolioInfo,
+    #chartPortfolioStrength {
+        height: var(--portfolio-chart-height) !important;
+        max-height: var(--portfolio-chart-height) !important;
+    }
+
+    #portfolio .portfolio-level-chart {
+        flex-basis: min(132px, var(--portfolio-chart-height));
+    }
+
+    #portfolio p {
+        margin-block: 6px;
+    }
+
+    #portfolio :is(#portfolioA, #portfolioB) > :is(#portfolioStrengthLabelA, #portfolioStrengthLabelB),
+    #portfolio :is(#portfolioHistoryA, #portfolioHistoryB) > p:first-child {
+        padding-block-start: 6px;
+    }
+}
+
 .section-nav {
     position: fixed;
     z-index: 20;
