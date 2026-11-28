@@ -1921,7 +1921,7 @@ lazy-load.crypto-screener-widget {
     }
 
     #portfolio .portfolio-level-chart canvas {
-        scale: 0.85;
+        scale: 0.95;
     }
 
     #portfolio p {
