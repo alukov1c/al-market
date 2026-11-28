@@ -208,7 +208,10 @@
     const strengthValue = $('combinedStrengthValue');
     strengthValue.textContent = Number.isFinite(current) ? number(current) + '%' : '—';
     strengthValue.style.color = Number.isFinite(current) ? strengthColor(current) : '';
-    renderChange($('combinedStrengthChange'), series.data.at(-2)?.y, current);
+    const previous = series.data.at(-2)?.y;
+    strengthValue.dataset.trend = Number.isFinite(current) && Number.isFinite(previous)
+      ? current > previous ? 'up' : current < previous ? 'down' : '' : '';
+    renderChange($('combinedStrengthChange'), previous, current);
     combinedStrength.update('none');
   }
   function displayPublisher(status) {
