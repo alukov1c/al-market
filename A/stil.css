@@ -1785,6 +1785,11 @@ lazy-load.crypto-screener-widget {
     }
 }
 
+#portfolioHistoryA:not([hidden]),
+#portfolioHistoryB:not([hidden]) {
+    display: contents;
+}
+
 #portfolio textarea {
     max-width: 100%;
 }

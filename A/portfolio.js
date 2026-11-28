@@ -41,6 +41,17 @@
     $('valuta' + suffix).value = p.currency || '—';
     $('jacinaPortfolija' + p.id).value = available && p.strength !== null ? number(p.strength) + ' %' : '—';
     $('jacinaPortfolija' + p.id).title = 'Jačina = equity / zbir tržišnih vrednosti otvorenih pozicija × 100, u valuti računa.';
+    const history = $('portfolioHistory' + p.id);
+    const strengthHome = $('portfolioStrengthHome' + p.id);
+    const showStrengthInCard = available && p.historyAvailable && !p.lastTrade;
+    const strengthLabel = $('portfolioStrengthLabel' + p.id);
+    const strengthValue = $('jacinaPortfolija' + p.id).parentElement;
+    const strengthContainer = showStrengthInCard ? history.parentElement : strengthHome;
+    if (strengthLabel.parentElement !== strengthContainer) {
+      strengthContainer.append(strengthLabel, strengthValue);
+    }
+    history.hidden = showStrengthInCard;
+    strengthHome.hidden = showStrengthInCard;
     const profit = $('lastProfit' + suffix);
     const date = $('lastDate' + suffix);
     profit.style.color = '#6b7280'; profit.style.fontWeight = 'bold';
