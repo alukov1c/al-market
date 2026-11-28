@@ -1833,7 +1833,19 @@ lazy-load.crypto-screener-widget {
         flex: 0 0 132px;
     }
 
-    #portfolio :is(#portfolioA, #portfolioB) > :is(#portfolioStrengthLabelA, #portfolioStrengthLabelB),
+    #portfolio > :is(#portfolioA, #portfolioB):has(> :is(#portfolioHistoryA, #portfolioHistoryB)[hidden]) > .portfolio-level-chart {
+        flex-grow: 1;
+        min-height: 0;
+    }
+
+    #portfolio .portfolio-level-chart canvas {
+        position: absolute;
+    }
+
+    #portfolio :is(#portfolioA, #portfolioB) > :is(#portfolioStrengthLabelA, #portfolioStrengthLabelB) {
+        padding-block-start: 12px;
+    }
+
     #portfolio :is(#portfolioHistoryA, #portfolioHistoryB) > p:first-child {
         margin-block-start: auto;
         padding-block-start: 12px;
