@@ -107,6 +107,7 @@
       ? (current - previous) / Math.abs(previous) * 100 : null;
     const rounded = Number.isFinite(change) ? Number(change.toFixed(2)) : null;
     field.textContent = rounded === null ? '—' : (rounded > 0 ? '+' : '') + number(rounded) + '%';
+    field.dataset.trend = rounded > 0 ? 'up' : rounded < 0 ? 'down' : '';
     field.style.color = rounded > 0 ? '#16a34a' : rounded < 0 ? '#dc2626' : '#2563eb';
   }
   function renderCombined(p) {
@@ -289,6 +290,12 @@
       renderChange($('combinedPortfolioChange'), null, null);
       if (combined) { combined.data.datasets[0].label = 'Ukupno (CHF) — server nije dostupan'; combined.update('none'); }
     } finally { setTimeout(refresh, 3000); }
+  }
+  if (window.Chart) {
+    const font = Chart.helpers.toFont({}, Chart.defaults.font);
+    document.querySelectorAll('.portfolio-chart-reading').forEach(reading => {
+      reading.style.font = font.string;
+    });
   }
   styleFields(); window.addEventListener('resize', styleFields); refresh();
 })();

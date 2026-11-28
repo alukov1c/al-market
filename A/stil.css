@@ -1795,8 +1795,19 @@ lazy-load.crypto-screener-widget {
     display: block;
     text-align: right;
     white-space: nowrap;
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
+    font-size: 12px;
+}
+
+.portfolio-chart-reading [data-trend="up"]::before,
+.portfolio-chart-reading[data-trend="up"]::before {
+    content: "↗" / "";
+    margin-inline-end: 0.25em;
+}
+
+.portfolio-chart-reading [data-trend="down"]::before,
+.portfolio-chart-reading[data-trend="down"]::before {
+    content: "↘" / "";
+    margin-inline-end: 0.25em;
 }
 
 @media screen and (min-width: 701px) and (max-width: 1000px) {
