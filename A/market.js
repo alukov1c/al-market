@@ -1608,6 +1608,112 @@ function setSectionNavExpanded(expanded) {
 }
 
 const dashboard = document.getElementById("glavniDiv");
+const indexChartMenu = document.getElementById("index-chart-menu");
+const indexChartStatus = document.getElementById("index-chart-status");
+const indexChartOutput = document.getElementById("index-chart-output");
+const indexChartSource = document.getElementById("index-chart-source");
+const indexChartQuote = document.getElementById("index-chart-quote");
+const indexChartSection = document.getElementById("market-index-charts");
+const indexQuoteNumber = new Intl.NumberFormat("sr-Latn-RS", {
+    minimumFractionDigits: 2, maximumFractionDigits: 2
+});
+const indexQuoteTime = new Intl.DateTimeFormat("sr-Latn-RS", {
+    dateStyle: "short", timeStyle: "medium", timeZone: "Europe/Belgrade"
+});
+const indexChartDate = new Intl.DateTimeFormat("sr-Latn-RS", {
+    day: "numeric", month: "short", timeZone: "UTC"
+});
+const indexChartNumber = new Intl.NumberFormat("sr-Latn-RS", { maximumFractionDigits: 2 });
+let indexChartRequest;
+
+function renderIndexChart(history, unit) {
+    const values = history.map(([, close]) => close);
+    const min = Math.min(...values);
+    const max = Math.max(...values);
+    const padding = (max - min) * 0.08 || Math.max(Math.abs(min) * 0.01, 0.01);
+    const lower = min - padding;
+    const upper = max + padding;
+    const points = values.map((close, index) => {
+        const x = 74 + index * 670 / (values.length - 1);
+        const y = 24 + (upper - close) * 250 / (upper - lower);
+        return x + "," + y;
+    });
+    const grid = Array.from({ length: 5 }, (_, index) => {
+        const y = 24 + index * 62.5;
+        const value = upper - index * (upper - lower) / 4;
+        return '<line x1="74" y1="' + y + '" x2="744" y2="' + y + '"/>' +
+            '<text x="68" y="' + (y + 4) + '" text-anchor="end">' + indexChartNumber.format(value) + unit + '</text>';
+    });
+    const firstDate = indexChartDate.format(history[0][0] * 1000);
+    const lastDate = indexChartDate.format(history.at(-1)[0] * 1000);
+    indexChartOutput.innerHTML = '<svg viewBox="0 0 760 305" role="img" aria-label="Dnevne završne vrednosti za tri meseca">' +
+        grid.join("") + '<polyline points="' + points.join(" ") + '"/>' +
+        '<text x="74" y="298">' + firstDate + '</text>' +
+        '<text x="744" y="298" text-anchor="end">' + lastDate + '</text></svg>';
+}
+
+indexChartMenu?.addEventListener("click", event => {
+    const button = event.target.closest("button[data-index]");
+    if (!button) return;
+
+    indexChartRequest?.abort();
+    const request = new AbortController();
+    indexChartRequest = request;
+    for (const item of indexChartMenu.querySelectorAll("button")) {
+        const active = item === button;
+        item.classList.toggle("is-active", active);
+        item.setAttribute("aria-pressed", String(active));
+    }
+    indexChartOutput.replaceChildren();
+    indexChartQuote.textContent = "";
+    indexChartSource.href = button.dataset.source;
+    indexChartSource.hidden = false;
+    indexChartStatus.textContent = "Učitavanje grafikona...";
+
+    let loading = false;
+    let renderedHistory = "";
+    const refresh = async () => {
+        if (loading || document.hidden || indexChartSection.hidden) return;
+        loading = true;
+        try {
+            const response = await fetch("/api/market/index-chart/" + button.dataset.index, { signal: request.signal });
+            if (!response.ok) throw new Error("Index chart unavailable");
+            const { history, quote, source, daily, unit } = await response.json();
+            if (request.signal.aborted) return;
+
+            const historyKey = JSON.stringify(history);
+            if (historyKey !== renderedHistory) {
+                renderIndexChart(history, unit);
+                renderedHistory = historyKey;
+            }
+            const description = daily ? "Dnevne vrednosti za tri meseca" : "Dnevne završne vrednosti za tri meseca";
+            const status = description + " (" + source + ")";
+            if (indexChartStatus.textContent !== status) indexChartStatus.textContent = status;
+
+            const date = quote && (daily
+                ? indexChartDate.format(quote.time * 1000)
+                : indexQuoteTime.format(quote.time * 1000));
+            const label = daily ? "poslednje dnevno očitavanje" : "poslednja kotacija";
+            indexChartQuote.textContent = quote
+                ? " · " + indexQuoteNumber.format(quote.value) + unit + " (" + label + " " + date + ")"
+                : "";
+        } catch {
+            if (!request.signal.aborted) {
+                const status = renderedHistory
+                    ? "Prikazani su poslednji dostupni podaci. Osvežavanje trenutno nije dostupno."
+                    : "Podaci za grafikon trenutno nisu dostupni.";
+                if (indexChartStatus.textContent !== status) indexChartStatus.textContent = status;
+            }
+        } finally {
+            loading = false;
+        }
+    };
+
+    refresh();
+    const timer = setInterval(refresh, 1000);
+    request.signal.addEventListener("abort", () => clearInterval(timer), { once: true });
+});
+
 const portfolioNotice = document.getElementById("portfolioNotice");
 const portfolioNoticeDialog = document.getElementById("portfolio-notice-dialog");
 const portfolioLink = sectionNavigation.querySelector('a[href="#portfolio-section"]');

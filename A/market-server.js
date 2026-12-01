@@ -116,6 +116,81 @@ function connectBinanceMarketStream() {
   binanceWs.on('error', error => console.warn('Binance WS:', error.message));
 }
 
+const indexSymbols = new Map([
+  ["dxy", "DX-Y.NYB"],
+  ["spx", "^GSPC"],
+  ["nasdaq", "^IXIC"],
+  ["kospi", "^KS11"],
+  ["nikkei", "^N225"],
+  ["sse", "000001.SS"],
+  ["us2y", "DGS2"],
+  ["us10y", "^TNX"]
+]);
+const indexHistory = new Map();
+
+app.get("/api/market/index-chart/:index", async (req, res) => {
+  const symbol = indexSymbols.get(req.params.index);
+  if (!symbol) return res.sendStatus(404);
+
+  let cached = indexHistory.get(symbol);
+  if (!cached || cached.expires <= Date.now()) {
+    cached = { expires: Infinity };
+    indexHistory.set(symbol, cached);
+    cached.data = fetchIndexChart(symbol).then(data => {
+      cached.expires = Date.now() + (data.daily ? 5 * 60_000 : 1000);
+      return data;
+    }).catch(() => {
+      cached.expires = Date.now() + 15_000;
+      return null;
+    });
+  }
+
+  const data = await cached.data;
+  if (data) return res.json(data);
+  return res.status(502).json({ error: "Podaci za grafikon trenutno nisu dostupni." });
+});
+
+async function fetchIndexChart(symbol) {
+  const daily = symbol === "DGS2";
+  const url = daily
+    ? new URL("https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS2")
+    : new URL(encodeURIComponent(symbol), "https://query1.finance.yahoo.com/v8/finance/chart/");
+  if (daily) {
+    const since = new Date();
+    since.setUTCMonth(since.getUTCMonth() - 3);
+    url.searchParams.set("cosd", since.toISOString().slice(0, 10));
+  } else {
+    url.search = "range=3mo&interval=1d";
+  }
+
+  const response = await fetch(url, { signal: AbortSignal.timeout(8000) });
+  if (!response.ok) throw new Error("Index history unavailable");
+  if (daily) {
+    const csv = await response.text();
+    const history = csv.trim().split(/\r?\n/).slice(1).flatMap(row => {
+      const [date, raw] = row.split(",");
+      const time = Date.parse(date) / 1000;
+      const value = Number(raw);
+      return raw?.trim() && Number.isFinite(time) && Number.isFinite(value) ? [[time, value]] : [];
+    });
+    if (history.length < 2) throw new Error("Yield history incomplete");
+    const [time, value] = history.at(-1);
+    return { history, quote: { time, value }, source: "FRED", daily, unit: "%" };
+  }
+
+  const { chart } = await response.json();
+  const result = chart?.result?.[0];
+  const closes = result?.indicators?.quote?.[0]?.close;
+  const history = (result?.timestamp ?? []).flatMap((time, index) => {
+    const close = closes?.[index];
+    return Number.isFinite(time) && Number.isFinite(close) ? [[time, close]] : [];
+  });
+  if (history.length < 2) throw new Error("Index history incomplete");
+  const { regularMarketTime: time, regularMarketPrice: value } = result.meta ?? {};
+  const quote = Number.isFinite(time) && Number.isFinite(value) ? { time, value } : null;
+  return { history, quote, source: "Yahoo Finance", daily, unit: symbol === "^TNX" ? "%" : "" };
+}
+
 app.get("/api/market", (_req, res) => {
   res.json(marketTick);
 });

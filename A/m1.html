@@ -72,6 +72,10 @@
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16M7 15l4-4 3 2 5-6M15 7h4v4"/></svg>
                 <span>Izbor grafikona i simbola</span>
             </a>
+            <a href="#market-index-charts" title="Indeksi i prinosi">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16l8-8M10 9a1 1 0 1 0-2 0 1 1 0 0 0 2 0zM16 15a1 1 0 1 0-2 0 1 1 0 0 0 2 0zM12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"/></svg>
+                <span>Indeksi i prinosi</span>
+            </a>
             <a href="#market-technical" title="Tehnička analiza instrumenta">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v4m0 7v6M4 7h4v7H4zM12 5v7m0 5v4m-2-9h4v5h-4zm8-9v3m0 5v8m-2-13h4v5h-4z"/></svg>
                 <span>Tehnička analiza instrumenta</span>
@@ -1137,6 +1141,47 @@
                     </template>
                 </lazy-load>
                 </section>
+            </section>
+
+            <section id="market-index-charts" data-section-panel tabindex="-1" class="index-charts" aria-labelledby="external-market-charts-title">
+                <h2 id="external-market-charts-title">Indeksi i prinosi</h2>
+                <div id="index-chart-menu" class="chart-symbol-menu" role="group" aria-label="Izbor indeksa ili prinosa">
+                    <button type="button" class="chart-symbol" data-index="dxy" aria-pressed="false"
+                        data-source="https://www.investing.com/indices/usdollar-chart">
+                        <span class="chart-symbol-icon" aria-hidden="true">&#36;</span><span>DXY</span>
+                    </button>
+                    <button type="button" class="chart-symbol" data-index="spx" aria-pressed="false"
+                        data-source="https://www.investing.com/indices/us-spx-500-chart">
+                        <span class="chart-symbol-icon" aria-hidden="true">&#127482;&#127480;</span><span>S&amp;P 500</span>
+                    </button>
+                    <button type="button" class="chart-symbol" data-index="nasdaq" aria-pressed="false"
+                        data-source="https://www.investing.com/indices/nasdaq-composite-chart">
+                        <span class="chart-symbol-icon" aria-hidden="true">&#128200;</span><span>NASDAQ</span>
+                    </button>
+                    <button type="button" class="chart-symbol" data-index="kospi" aria-pressed="false"
+                        data-source="https://www.investing.com/indices/kospi-chart">
+                        <span class="chart-symbol-icon" aria-hidden="true">&#127472;&#127479;</span><span>KOSPI</span>
+                    </button>
+                    <button type="button" class="chart-symbol" data-index="nikkei" aria-pressed="false"
+                        data-source="https://www.investing.com/indices/japan-ni225-chart">
+                        <span class="chart-symbol-icon" aria-hidden="true">&#127471;&#127477;</span><span>NIKKEI</span>
+                    </button>
+                    <button type="button" class="chart-symbol" data-index="sse" aria-pressed="false" title="Shanghai Composite"
+                        data-source="https://www.investing.com/indices/shanghai-composite-chart">
+                        <span class="chart-symbol-icon" aria-hidden="true">&#127464;&#127475;</span><span>SSE</span>
+                    </button>
+                    <button type="button" class="chart-symbol" data-index="us2y" aria-pressed="false"
+                        data-source="https://www.investing.com/rates-bonds/u.s.-2-year-bond-yield-streaming-chart">
+                        <span class="chart-symbol-icon" aria-hidden="true">%</span><span>US 2Y</span>
+                    </button>
+                    <button type="button" class="chart-symbol" data-index="us10y" aria-pressed="false"
+                        data-source="https://www.investing.com/rates-bonds/u.s.-10-year-bond-yield-streaming-chart">
+                        <span class="chart-symbol-icon" aria-hidden="true">%</span><span>US 10Y</span>
+                    </button>
+                </div>
+                <p><span id="index-chart-status" role="status"></span> <strong id="index-chart-quote"></strong></p>
+                <div id="index-chart-output"></div>
+                <a id="index-chart-source" target="_blank" rel="noopener" hidden>Otvorite na Investing.com</a>
             </section>
 
             <template id="legacyTradingViewCharts">

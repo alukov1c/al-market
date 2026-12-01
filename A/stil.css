@@ -910,6 +910,54 @@ lazy-load.market-summary {
     margin: 2em auto 0;
 }
 
+#grafikoni .index-charts {
+    width: min(100%, 980px);
+    margin: 2em auto 0;
+    grid-column: 1 / -1;
+    grid-row: auto;
+}
+
+#grafikoni .index-charts .chart-symbol-menu {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    grid-template-rows: auto;
+    margin: 0 auto 1em;
+}
+
+#grafikoni .index-charts .chart-symbol {
+    grid-column: auto;
+    flex-wrap: wrap;
+    min-height: 45px;
+}
+
+@media (max-width: 640px) {
+    #grafikoni .index-charts .chart-symbol-menu {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+.index-charts svg {
+    display: block;
+    width: 100%;
+    background: #fff;
+    border-radius: 0.8em;
+}
+
+.index-charts svg line {
+    stroke: #dbe5ef;
+}
+
+.index-charts svg polyline {
+    fill: none;
+    stroke: #2563eb;
+    stroke-width: 2;
+    vector-effect: non-scaling-stroke;
+}
+
+.index-charts svg text {
+    fill: #374151;
+    font: 14px system-ui, sans-serif;
+}
+
 .technical-analysis-section {
     width: min(100%, 980px);
     margin: 2em auto 0;
