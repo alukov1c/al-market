@@ -3369,6 +3369,21 @@ body:has(#alarm-list-dialog[open]) {
     cursor: pointer;
 }
 
+.index-chart-style svg {
+    width: 22px;
+    height: 22px;
+    background: transparent;
+    color: #6b7280;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+}
+
+.index-chart-style input:checked + svg {
+    color: #60a5fa;
+}
+
 .index-chart-style input::before {
     content: "";
     display: block;
