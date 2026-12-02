@@ -180,15 +180,24 @@ async function fetchIndexChart(symbol) {
 
   const { chart } = await response.json();
   const result = chart?.result?.[0];
-  const closes = result?.indicators?.quote?.[0]?.close;
+  const prices = result?.indicators?.quote?.[0];
   const history = (result?.timestamp ?? []).flatMap((time, index) => {
-    const close = closes?.[index];
+    const close = prices?.close?.[index];
     return Number.isFinite(time) && Number.isFinite(close) ? [[time, close]] : [];
   });
   if (history.length < 2) throw new Error("Index history incomplete");
+  const candles = result.timestamp.flatMap((time, index) => {
+    const open = prices.open?.[index];
+    const high = prices.high?.[index];
+    const low = prices.low?.[index];
+    const close = prices.close?.[index];
+    if (![time, open, high, low, close].every(Number.isFinite) ||
+        high < Math.max(open, close) || low > Math.min(open, close)) return [];
+    return [[time, open, high, low, close]];
+  });
   const { regularMarketTime: time, regularMarketPrice: value } = result.meta ?? {};
   const quote = Number.isFinite(time) && Number.isFinite(value) ? { time, value } : null;
-  return { history, quote, source: "Yahoo Finance", daily, unit: symbol === "^TNX" ? "%" : "" };
+  return { history, candles, quote, source: "Yahoo Finance", daily, unit: symbol === "^TNX" ? "%" : "" };
 }
 
 app.get("/api/market", (_req, res) => {

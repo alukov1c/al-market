@@ -166,6 +166,7 @@
                 <textarea id="valutaPA" rows="1" cols="1" readonly aria-label="valutaPA">—</textarea>
 
                 <div id="portfolioHistoryA">
+                    <nav id="portfolioClosuresA" class="portfolio-closures" aria-label="Zatvorene pozicije portfolija A" hidden></nav>
                     <p>Poslednja promena: </p>
                     <p id="lastProfitPA">—</p>
 
@@ -260,6 +261,7 @@
                 <textarea id="valutaPB" rows="1" cols="1" readonly aria-label="valutaPB">—</textarea>
 
                 <div id="portfolioHistoryB">
+                    <nav id="portfolioClosuresB" class="portfolio-closures" aria-label="Zatvorene pozicije portfolija B" hidden></nav>
                     <p>Poslednja promena: </p>
                     <p id="lastProfitPB">—</p>
 
@@ -1180,8 +1182,12 @@
                     </button>
                 </div>
                 <p><span id="index-chart-status" role="status"></span> <strong id="index-chart-quote"></strong></p>
+                <label id="index-chart-style" class="index-chart-style" hidden>
+                    <input id="index-chart-candles" type="checkbox" role="switch" checked>
+                    <span>Sve&#263;ice</span>
+                </label>
                 <div id="index-chart-output"></div>
-                <a id="index-chart-source" target="_blank" rel="noopener" hidden>Otvorite na Investing.com</a>
+                <a id="index-chart-source" target="_blank" rel="noopener" hidden>Otvorite grafikon na Investing.com</a>
             </section>
 
             <template id="legacyTradingViewCharts">

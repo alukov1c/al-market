@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtemp, writeFile, rm, utimes } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { readPortfolio, snapshot, validate } from './data.js';
+import { publicSnapshot, readPortfolio, snapshot, validate } from './data.js';
 const settings = { platform: 'MT5', file: 'portfolio-A.json', expectedLogin: null, marketValue: null };
 const sample = overrides => ({ portfolio: 'A', platform: 'MT5', historyMode: 'closed-trades', login: '123', currency: 'CHF', balance: 100, equity: 75,
   connected: true, exportedAt: Date.now()/1000, historyAvailable: true, lastTrade: null, fxToCHF: null, fxAgeSeconds: 0, ...overrides });
@@ -116,4 +116,18 @@ test('Combined strength weights exposure after converting both portfolios to CHF
   await put(c, 'A', { ...a, marketValue: 0 });
   await put(c, 'B', { ...b, marketValue: 0 });
   assert.equal((await snapshot(c)).combined.strength, null);
+}));
+
+test('Closures from the same second retain their order without exposing terminal identifiers', () => fixture(async c => {
+  const first = { profit: 10, swap: -1, closedAt: '2026.12.02 11:00:00', stamp: 2001, ticket: '100' };
+  const last = { profit: 20, swap: 2, closedAt: first.closedAt, stamp: 2002, ticket: '9' };
+  await put(c, 'A', sample({ lastTrade: last, closedTrades: [last, first] }));
+  const [portfolio] = publicSnapshot(await snapshot(c)).portfolios;
+  assert.deepEqual(portfolio.closedTrades.map(entry => entry.adjustedProfit), [9, 22]);
+  assert.deepEqual(portfolio.lastTrade, portfolio.closedTrades.at(-1));
+  assert.ok(portfolio.closedTrades.every(entry => !('ticket' in entry) && !('stamp' in entry)));
+  await put(c, 'A', sample({ lastTrade: last }));
+  const [legacy] = publicSnapshot(await snapshot(c)).portfolios;
+  assert.equal(legacy.lastTrade.adjustedProfit, 22);
+  assert.deepEqual(legacy.closedTrades, []);
 }));

@@ -1,5 +1,5 @@
 #property strict
-#property version "1.13"
+#property version "1.14"
 // Izvoz podataka bez slanja ili menjanja trgovačkih naloga.
 input int RefreshSeconds = 5;
 input long ExpectedLogin = 0;
@@ -20,47 +20,55 @@ string NumberJson(double value) {
    return MathIsValidNumber(value) ? DoubleToString(value,8) : "null";
 }
 // Izbor poslednje zatvorene trgovine prema vremenu, nezavisno od redosleda tabele.
-string LastTrade(bool &available) {
-   long latest=0;
-   string ticketText="", symbol="", kind="";
-   double profit=0, swap=0;
+string LastTrade(bool &available,string &closedTrades) {
+   long latest=0, latestDay=-1;
+   ulong best=0;
+   string last="null", trades="";
+   closedTrades="[]";
    available=true;
 #ifdef __MQL5__
-   if(!HistorySelect(0,TimeCurrent())) { available=false; return "null"; }
-   ulong best=0;
-   for(int i=0;i<HistoryDealsTotal();i++) {
-      ulong ticket=HistoryDealGetTicket(i);
+   if(!HistorySelect(0,TimeCurrent())) { available=false; return last; }
+   int total=HistoryDealsTotal();
+#else
+   int total=OrdersHistoryTotal();
+#endif
+   for(int i=0;i<total;i++) {
+      ulong ticket;
+      long stamp;
+      double profit,swap;
+#ifdef __MQL5__
+      ticket=HistoryDealGetTicket(i);
       if(ticket==0) { available=false; continue; }
       long type=HistoryDealGetInteger(ticket,DEAL_TYPE);
       long entry=HistoryDealGetInteger(ticket,DEAL_ENTRY);
       if((type!=DEAL_TYPE_BUY && type!=DEAL_TYPE_SELL) ||
          (entry!=DEAL_ENTRY_OUT && entry!=DEAL_ENTRY_OUT_BY && entry!=DEAL_ENTRY_INOUT)) continue;
-      long stamp=HistoryDealGetInteger(ticket,DEAL_TIME_MSC);
-      if(stamp>latest || (stamp==latest && ticket>best)) {
-         latest=stamp; best=ticket;
-         profit=HistoryDealGetDouble(ticket,DEAL_PROFIT);
-         swap=HistoryDealGetDouble(ticket,DEAL_SWAP);
-         symbol=HistoryDealGetString(ticket,DEAL_SYMBOL);
-         kind=EnumToString((ENUM_DEAL_TYPE)HistoryDealGetInteger(ticket,DEAL_TYPE));
-         ticketText=IntegerToString((long)ticket);
-      }
-   }
+      stamp=HistoryDealGetInteger(ticket,DEAL_TIME_MSC);
+      profit=HistoryDealGetDouble(ticket,DEAL_PROFIT);
+      swap=HistoryDealGetDouble(ticket,DEAL_SWAP);
 #else
-   int best=0;
-   for(int i=0;i<OrdersHistoryTotal();i++) {
       if(!OrderSelect(i,SELECT_BY_POS,MODE_HISTORY)) { available=false; continue; }
       if((OrderType()!=OP_BUY && OrderType()!=OP_SELL) || OrderCloseTime()<=0) continue;
-      long stamp=(long)OrderCloseTime()*1000;
-      if(stamp>latest || (stamp==latest && OrderTicket()>best)) {
-         latest=stamp; best=OrderTicket(); profit=OrderProfit(); swap=OrderSwap();
-         symbol=OrderSymbol(); kind=IntegerToString(OrderType()); ticketText=IntegerToString(best);
+      ticket=(ulong)OrderTicket();
+      stamp=(long)OrderCloseTime()*1000;
+      profit=OrderProfit();
+      swap=OrderSwap();
+#endif
+      // Use the same broker time correction as the portfolio display.
+      long day=(stamp/1000-3600)/86400;
+      if(day<latestDay) continue;
+      if(day>latestDay) { latestDay=day; trades=""; }
+      string trade="{\"profit\":"+NumberJson(profit)+",\"swap\":"+NumberJson(swap)+
+         ",\"closedAt\":"+JsonString(TimeToString((datetime)(stamp/1000),TIME_DATE|TIME_SECONDS))+
+         ",\"stamp\":"+IntegerToString(stamp)+",\"ticket\":"+JsonString(IntegerToString((long)ticket))+"}";
+      if(trades!="") trades+=",";
+      trades+=trade;
+      if(stamp>latest || (stamp==latest && ticket>best)) {
+         latest=stamp; best=ticket; last=trade;
       }
    }
-#endif
-   if(latest<=0) return "null";
-   return "{\"profit\":"+NumberJson(profit)+",\"swap\":"+NumberJson(swap)+
-      ",\"closedAt\":"+JsonString(TimeToString((datetime)(latest/1000),TIME_DATE|TIME_SECONDS))+
-      ",\"ticket\":"+JsonString(ticketText)+",\"symbol\":"+JsonString(symbol)+",\"kind\":"+JsonString(kind)+"}";
+   closedTrades="["+trades+"]";
+   return last;
 }
 // Pronalaženje direktnog ili obrnutog kursa preko valutnih svojstava brokerskog simbola.
 double QuoteRate(string symbol,string from,string to,double &age,datetime &quotedAt) {
@@ -163,18 +171,19 @@ void ExportPortfolio() {
    double marketValue,fxAge,positionsFxAge;
    int positionCount;
    datetime positionsQuoteTime=0,fxQuoteTime=0;
-   string last=LastTrade(historyAvailable);
+   string closedTrades;
+   string last=LastTrade(historyAvailable,closedTrades);
    string positions=PositionValues(currency,marketValue,positionsComplete,positionCount,positionsFxAge,positionsQuoteTime);
    double fx=CurrencyRate(currency,"CHF",fxAge,fxQuoteTime,ConversionSymbol);
    string quoteMetadata=",\"conversionPolicy\":\"last-broker-quote\",\"positionsFxAgeSeconds\":"+NumberJson(positionsFxAge);
    quoteMetadata+=",\"positionsFxQuoteTime\":"+(positionsQuoteTime>0 ? JsonString(TimeToString(positionsQuoteTime,TIME_DATE|TIME_SECONDS)) : "null");
    quoteMetadata+=",\"fxQuoteTime\":"+(fxQuoteTime>0 ? JsonString(TimeToString(fxQuoteTime,TIME_DATE|TIME_SECONDS)) : "null");
-   string payload="{\"schemaVersion\":2,\"exporterBuild\":\"1.13\",\"historyMode\":\"closed-trades\",\"portfolio\":"+JsonString(PortfolioId)+",\"platform\":"+JsonString(Platform)+
+   string payload="{\"schemaVersion\":2,\"exporterBuild\":\"1.14\",\"historyMode\":\"closed-trades\",\"portfolio\":"+JsonString(PortfolioId)+",\"platform\":"+JsonString(Platform)+
       ",\"login\":"+JsonString(IntegerToString(login))+",\"currency\":"+JsonString(currency)+
       ",\"balance\":"+NumberJson(balance)+",\"equity\":"+NumberJson(equity)+",\"margin\":"+NumberJson(margin)+
       ",\"connected\":"+(connected ? "true" : "false")+",\"exportedAt\":"+IntegerToString((long)TimeGMT())+
       ",\"fxToCHF\":"+(fx>0 ? NumberJson(fx) : "null")+",\"fxAgeSeconds\":"+NumberJson(fxAge)+
-      ",\"historyAvailable\":"+(historyAvailable ? "true" : "false")+",\"lastTrade\":"+last+
+      ",\"historyAvailable\":"+(historyAvailable ? "true" : "false")+",\"lastTrade\":"+last+",\"closedTrades\":"+closedTrades+
       ",\"positionsComplete\":"+(positionsComplete ? "true" : "false")+",\"positionCount\":"+IntegerToString(positionCount)+
       ",\"marketValue\":"+(positionsComplete ? NumberJson(marketValue) : "null")+",\"positions\":"+positions+quoteMetadata+"}";
    FolderCreate("al-market",FILE_COMMON);

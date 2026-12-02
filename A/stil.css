@@ -1876,25 +1876,11 @@ lazy-load.crypto-screener-widget {
         align-items: center;
     }
 
-    #portfolio .portfolio-level-chart {
-        position: relative;
-        flex: 0 0 132px;
-    }
-
-    #portfolio > :is(#portfolioA, #portfolioB):has(> :is(#portfolioHistoryA, #portfolioHistoryB)[hidden]) > .portfolio-level-chart {
-        flex-grow: 1;
-        min-height: 0;
-    }
-
-    #portfolio .portfolio-level-chart canvas {
-        position: absolute;
-    }
-
     #portfolio :is(#portfolioA, #portfolioB) > :is(#portfolioStrengthLabelA, #portfolioStrengthLabelB) {
         padding-block-start: 12px;
     }
 
-    #portfolio :is(#portfolioHistoryA, #portfolioHistoryB) > p:first-child {
+    #portfolio :is(#portfolioHistoryA, #portfolioHistoryB) > p:first-of-type {
         margin-block-start: auto;
         padding-block-start: 12px;
     }
@@ -1964,16 +1950,12 @@ lazy-load.crypto-screener-widget {
         max-height: var(--portfolio-chart-height) !important;
     }
 
-    #portfolio .portfolio-level-chart {
-        flex-basis: min(132px, var(--portfolio-chart-height));
-    }
-
     #portfolio p {
         margin-block: 6px;
     }
 
     #portfolio :is(#portfolioA, #portfolioB) > :is(#portfolioStrengthLabelA, #portfolioStrengthLabelB),
-    #portfolio :is(#portfolioHistoryA, #portfolioHistoryB) > p:first-child {
+    #portfolio :is(#portfolioHistoryA, #portfolioHistoryB) > p:first-of-type {
         padding-block-start: 6px;
     }
 }
@@ -3310,4 +3292,104 @@ body:has(#alarm-list-dialog[open]) {
     #alarm-cards[data-count="3"] .alarm-card-prices {
         gap: 0.05rem 0.35rem;
     }
+}
+
+#portfolio {
+    container-type: inline-size;
+}
+
+#portfolio .portfolio-level-chart {
+    position: relative;
+    width: min(100%, 150px);
+    aspect-ratio: 1;
+    flex: none;
+    padding: 0;
+}
+
+#portfolio .portfolio-level-chart canvas {
+    position: absolute;
+    inset: 0;
+}
+
+@media (min-width: 701px) {
+    #portfolio .portfolio-level-chart {
+        width: min(29cqw, 252px);
+    }
+}
+
+#portfolio .portfolio-closures:not([hidden]) {
+    display: flex;
+    width: 100%;
+    justify-content: safe center;
+    overflow-x: auto;
+}
+
+.portfolio-closures button {
+    flex: 0 0 24px;
+    min-height: 26px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    background: transparent;
+    color: #2563eb;
+    cursor: pointer;
+}
+
+.portfolio-closures button::before {
+    content: "";
+    width: 9px;
+    height: 9px;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+}
+
+.portfolio-closures button[aria-pressed="true"]::before {
+    background: currentColor;
+}
+
+.index-chart-style:not([hidden]) {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.5em;
+    margin: 0 auto 0.75em;
+    cursor: pointer;
+}
+
+.index-chart-style input {
+    appearance: none;
+    box-sizing: border-box;
+    width: 38px;
+    height: 22px;
+    margin: 0;
+    padding: 2px;
+    border: 1px solid #64748b;
+    border-radius: 20px;
+    background: #64748b;
+    cursor: pointer;
+}
+
+.index-chart-style input::before {
+    content: "";
+    display: block;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: white;
+}
+
+.index-chart-style input:checked {
+    background: #2563eb;
+}
+
+.index-chart-style input:checked::before {
+    transform: translateX(16px);
+}
+
+.index-charts svg .index-candle line {
+    stroke: currentColor;
+}
+
+.index-candle rect {
+    fill: currentColor;
 }

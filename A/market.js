@@ -1608,6 +1608,26 @@ function setSectionNavExpanded(expanded) {
 }
 
 const dashboard = document.getElementById("glavniDiv");
+const indexChartStyle = document.getElementById("index-chart-style");
+const indexChartCandles = document.getElementById("index-chart-candles");
+let currentIndexSeries;
+let renderedIndexSeries = "";
+
+indexChartCandles?.addEventListener("change", updateIndexChart);
+
+function updateIndexChart() {
+    if (!currentIndexSeries) return;
+    const { history, candles, unit } = currentIndexSeries;
+    const canShowCandles = candles?.length >= 2;
+    indexChartStyle.hidden = !canShowCandles;
+    const useCandles = canShowCandles && indexChartCandles.checked;
+    const series = useCandles ? candles : history;
+    const key = JSON.stringify([useCandles, unit, series]);
+    if (key === renderedIndexSeries) return;
+    renderIndexChart(series, unit, useCandles);
+    renderedIndexSeries = key;
+}
+
 const indexChartMenu = document.getElementById("index-chart-menu");
 const indexChartStatus = document.getElementById("index-chart-status");
 const indexChartOutput = document.getElementById("index-chart-output");
@@ -1626,18 +1646,29 @@ const indexChartDate = new Intl.DateTimeFormat("sr-Latn-RS", {
 const indexChartNumber = new Intl.NumberFormat("sr-Latn-RS", { maximumFractionDigits: 2 });
 let indexChartRequest;
 
-function renderIndexChart(history, unit) {
-    const values = history.map(([, close]) => close);
+function renderIndexChart(history, unit, useCandles) {
+    const values = history.flatMap(point => useCandles ? [point[2], point[3]] : [point[1]]);
     const min = Math.min(...values);
     const max = Math.max(...values);
     const padding = (max - min) * 0.08 || Math.max(Math.abs(min) * 0.01, 0.01);
     const lower = min - padding;
     const upper = max + padding;
-    const points = values.map((close, index) => {
-        const x = 74 + index * 670 / (values.length - 1);
-        const y = 24 + (upper - close) * 250 / (upper - lower);
-        return x + "," + y;
-    });
+    const step = 650 / (history.length - 1);
+    const xAt = index => 84 + index * step;
+    const yAt = value => 24 + (upper - value) * 250 / (upper - lower);
+    const candleWidth = Math.min(12, step * 0.65);
+    const drawing = useCandles
+        ? history.map(([, open, high, low, close], index) => {
+            const x = xAt(index);
+            const openY = yAt(open);
+            const closeY = yAt(close);
+            const color = close >= open ? "#16a34a" : "#dc2626";
+            return '<g class="index-candle" color="' + color + '">' +
+                '<line x1="' + x + '" x2="' + x + '" y1="' + yAt(high) + '" y2="' + yAt(low) + '"/>' +
+                '<rect x="' + (x - candleWidth / 2) + '" y="' + Math.min(openY, closeY) +
+                '" width="' + candleWidth + '" height="' + Math.max(1, Math.abs(openY - closeY)) + '"/></g>';
+        }).join("")
+        : '<polyline points="' + history.map(([, close], index) => xAt(index) + "," + yAt(close)).join(" ") + '"/>';
     const grid = Array.from({ length: 5 }, (_, index) => {
         const y = 24 + index * 62.5;
         const value = upper - index * (upper - lower) / 4;
@@ -1646,8 +1677,9 @@ function renderIndexChart(history, unit) {
     });
     const firstDate = indexChartDate.format(history[0][0] * 1000);
     const lastDate = indexChartDate.format(history.at(-1)[0] * 1000);
-    indexChartOutput.innerHTML = '<svg viewBox="0 0 760 305" role="img" aria-label="Dnevne završne vrednosti za tri meseca">' +
-        grid.join("") + '<polyline points="' + points.join(" ") + '"/>' +
+    const label = useCandles ? "Dnevne svećice za tri meseca" : "Dnevne vrednosti za tri meseca";
+    indexChartOutput.innerHTML = '<svg viewBox="0 0 760 305" role="img" aria-label="' + label + '">' +
+        grid.join("") + drawing +
         '<text x="74" y="298">' + firstDate + '</text>' +
         '<text x="744" y="298" text-anchor="end">' + lastDate + '</text></svg>';
 }
@@ -1664,6 +1696,9 @@ indexChartMenu?.addEventListener("click", event => {
         item.classList.toggle("is-active", active);
         item.setAttribute("aria-pressed", String(active));
     }
+    currentIndexSeries = undefined;
+    renderedIndexSeries = "";
+    indexChartStyle.hidden = true;
     indexChartOutput.replaceChildren();
     indexChartQuote.textContent = "";
     indexChartSource.href = button.dataset.source;
@@ -1671,21 +1706,18 @@ indexChartMenu?.addEventListener("click", event => {
     indexChartStatus.textContent = "Učitavanje grafikona...";
 
     let loading = false;
-    let renderedHistory = "";
     const refresh = async () => {
         if (loading || document.hidden || indexChartSection.hidden) return;
         loading = true;
         try {
             const response = await fetch("/api/market/index-chart/" + button.dataset.index, { signal: request.signal });
             if (!response.ok) throw new Error("Index chart unavailable");
-            const { history, quote, source, daily, unit } = await response.json();
+            const data = await response.json();
             if (request.signal.aborted) return;
 
-            const historyKey = JSON.stringify(history);
-            if (historyKey !== renderedHistory) {
-                renderIndexChart(history, unit);
-                renderedHistory = historyKey;
-            }
+            currentIndexSeries = data;
+            updateIndexChart();
+            const { quote, source, daily, unit } = data;
             const description = daily ? "Dnevne vrednosti za tri meseca" : "Dnevne završne vrednosti za tri meseca";
             const status = description + " (" + source + ")";
             if (indexChartStatus.textContent !== status) indexChartStatus.textContent = status;
@@ -1699,7 +1731,7 @@ indexChartMenu?.addEventListener("click", event => {
                 : "";
         } catch {
             if (!request.signal.aborted) {
-                const status = renderedHistory
+                const status = renderedIndexSeries
                     ? "Prikazani su poslednji dostupni podaci. Osvežavanje trenutno nije dostupno."
                     : "Podaci za grafikon trenutno nisu dostupni.";
                 if (indexChartStatus.textContent !== status) indexChartStatus.textContent = status;

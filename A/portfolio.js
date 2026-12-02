@@ -31,6 +31,63 @@
     const pad = number => String(number).padStart(2, '0');
     return `${pad(shifted.getUTCDate())}.${pad(shifted.getUTCMonth() + 1)}.${shifted.getUTCFullYear()}. ${pad(shifted.getUTCHours())}:${pad(shifted.getUTCMinutes())}:${pad(shifted.getUTCSeconds())}`;
   }
+  const closureSelection = new Map();
+
+  function renderClosure(p, trade) {
+    const suffix = 'P' + p.id;
+    const profit = $('lastProfit' + suffix);
+    const date = $('lastDate' + suffix);
+    const value = trade?.adjustedProfit;
+    profit.style.color = value > 0 ? '#16a34a' : value < 0 ? '#dc2626' : '#6b7280';
+    profit.style.fontWeight = 'bold';
+    profit.title = Number.isFinite(value) ? 'Profit ' + number(trade.profit) + ' + swap (' + number(trade.swap) + ')' : '';
+    date.title = trade ? 'Vreme brokera umanjeno za 1 sat.' : '';
+    date.textContent = trade ? formatLastTradeTime(trade.closedAt) : '-';
+    if (!trade) {
+      profit.textContent = p.historyAvailable ? 'Nema zapisa u istoriji' : 'Istorija nije dostupna';
+    } else {
+      profit.textContent = Number.isFinite(value)
+        ? (value > 0 ? '+' : '') + number(value) + ' ' + p.currency
+        : 'Ponovo dodati izvoznik v1.11 na grafikon';
+    }
+  }
+
+  function renderClosures(p) {
+    const menu = $('portfolioClosures' + p.id);
+    const trades = p.closedTrades ?? [];
+    const day = formatLastTradeTime(p.lastTrade?.closedAt).slice(0, 10);
+    let selection = closureSelection.get(p.id);
+    if (selection?.day !== day) {
+      selection = { day, index: null };
+      closureSelection.set(p.id, selection);
+    }
+
+    const selected = selection.index !== null && trades[selection.index] ? selection.index : trades.length - 1;
+    menu.hidden = trades.length < 2;
+    const signature = JSON.stringify(trades.map(trade => trade.closedAt));
+    if (menu.dataset.trades !== signature) {
+      menu.dataset.trades = signature;
+      menu.replaceChildren(...trades.map((trade, index) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.dataset.index = index;
+        button.title = (index + 1) + '. zatvaranje: ' + formatLastTradeTime(trade.closedAt);
+        button.setAttribute('aria-label', button.title);
+        return button;
+      }));
+    }
+
+    for (const button of menu.children) {
+      button.setAttribute('aria-pressed', String(Number(button.dataset.index) === selected));
+      button.onclick = () => {
+        const index = Number(button.dataset.index);
+        selection.index = index === trades.length - 1 ? null : index;
+        renderClosures(p);
+      };
+    }
+    renderClosure(p, trades[selected] ?? p.lastTrade);
+  }
+
   function renderPortfolio(p) {
     const suffix = p.id === 'A' ? 'PA' : 'PB';
     const chartId = p.id === 'A' ? 'chartP2' : 'chartPB';
@@ -52,29 +109,14 @@
     }
     history.hidden = showStrengthInCard;
     strengthHome.hidden = showStrengthInCard;
-    const profit = $('lastProfit' + suffix);
-    const date = $('lastDate' + suffix);
-    profit.style.color = '#6b7280'; profit.style.fontWeight = 'bold';
     if (!available) {
-      profit.textContent = status;
-      date.textContent = p.exportedAt ? 'Podaci: ' + new Date(p.exportedAt).toLocaleString('sr-Latn-RS') : '—';
+      $('portfolioClosures' + p.id).hidden = true;
+      renderClosure(p, null);
+      $('lastProfit' + suffix).textContent = status;
+      $('lastDate' + suffix).textContent = p.exportedAt ? 'Podaci: ' + new Date(p.exportedAt).toLocaleString('sr-Latn-RS') : '-';
       clearChart(chartId); return;
     }
-    if (p.lastTrade) {
-      const value = p.lastTrade.adjustedProfit;
-      if (!Number.isFinite(value)) {
-        profit.textContent = 'Ponovo dodati izvoznik v1.11 na grafikon';
-        date.textContent = formatLastTradeTime(p.lastTrade.closedAt);
-      } else {
-      profit.textContent = (value > 0 ? '+' : '') + number(value) + ' ' + p.currency;
-      profit.style.color = value > 0 ? '#16a34a' : value < 0 ? '#dc2626' : '#6b7280';
-      date.textContent = formatLastTradeTime(p.lastTrade.closedAt);
-      date.title = 'Vreme brokera umanjeno za 1 sat; poslednja zatvorena trgovina iz History / All History.';
-      profit.title = 'Profit ' + number(p.lastTrade.profit) + ' + swap (' + number(p.lastTrade.swap) + ')';
-      }
-    } else {
-      profit.textContent = p.historyAvailable ? 'Nema zapisa u istoriji' : 'Istorija nije dostupna'; date.textContent = '—';
-    }
+    renderClosures(p);
     if (!window.Chart) { $(chartId).title = 'Biblioteka grafikona nije učitana'; return; }
     const data = p.level === null ? [] : [Math.max(0, p.level), Math.max(0, 100 - p.level)];
     if (!charts[chartId]) charts[chartId] = new Chart($(chartId), {
