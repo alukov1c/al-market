@@ -1969,7 +1969,7 @@ lazy-load.crypto-screener-widget {
     padding: 4px;
     border: 1px solid #dbe5f4;
     border-radius: 14px;
-    background: #f5f8fd;
+    background: #fff;
     box-shadow: 0 3px 14px rgba(15, 42, 82, 0.15);
 }
 
@@ -1990,10 +1990,6 @@ lazy-load.crypto-screener-widget {
     width: 38px;
     height: 38px;
     padding: 0;
-    border: 0;
-    border-radius: 8px;
-    background: transparent;
-    color: #23436b;
     cursor: pointer;
 }
 
@@ -2001,35 +1997,27 @@ lazy-load.crypto-screener-widget {
     display: none;
 }
 
-.section-nav a:hover,
-.section-nav-toggle:hover,
-.section-nav a[aria-current="location"] {
-    background: #dceaff;
-    color: #174ba6;
-}
-
-.section-nav :focus-visible {
-    outline: 2px solid #2563eb;
-    outline-offset: -2px;
-}
-
 .section-nav svg {
-    width: 21px;
-    height: 21px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.65;
-    stroke-linecap: round;
-    stroke-linejoin: round;
     pointer-events: none;
 }
 
-.section-nav .portfolio-icon-outline {
-    stroke: rgb(220 38 38 / 75%);
+.section-nav a[href="#portfolio-section"] {
+    position: relative;
 }
 
-body:has(#portfolio:not([hidden])) .section-nav .portfolio-icon-outline {
-    stroke: #15803d;
+.section-nav a[href="#portfolio-section"]::after {
+    position: absolute;
+    right: 4px;
+    bottom: 4px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: rgb(220 38 38 / 75%);
+    content: "";
+}
+
+body:has(#portfolio:not([hidden])) .section-nav a[href="#portfolio-section"]::after {
+    background: #15803d;
 }
 
 body:has(.section-status-strip:not([hidden])) .section-nav a[href="#prviMeni"] {
@@ -2430,15 +2418,7 @@ lazy-load.crypto-screener-widget {
     width: 38px;
     height: 38px;
     padding: 0;
-    border: 0;
-    border-radius: 8px;
-    background: transparent;
-    color: #23436b;
     cursor: pointer;
-}
-
-.section-nav #open-price-settings:hover {
-    background: #dceaff;
 }
 
 .alarm-dialog {
@@ -2968,19 +2948,26 @@ body:has(#alarm-list-dialog[open]) {
         width: 44px;
         height: 44px;
         padding: 0;
-        border: 0;
-        border-radius: 8px;
-        background: transparent;
-        color: #23436b;
         cursor: pointer;
     }
 
-    body:has(#alarm-list-dialog[data-price-position="above"]) .section-nav-mobile-alarm {
-        color: #15803d;
+    .section-nav-mobile-alarm {
+        position: relative;
     }
 
-    body:has(#alarm-list-dialog[data-price-position="below"]) .section-nav-mobile-alarm {
-        color: #b45309;
+    body:has(#alarm-list-dialog[data-price-position="above"], #alarm-list-dialog[data-price-position="below"]) .section-nav-mobile-alarm::after {
+        position: absolute;
+        right: 5px;
+        bottom: 5px;
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #15803d;
+        content: "";
+    }
+
+    body:has(#alarm-list-dialog[data-price-position="below"]) .section-nav-mobile-alarm::after {
+        background: #b45309;
     }
 
     #alarm-list-dialog[open] {
@@ -3034,18 +3021,8 @@ body:has(#alarm-list-dialog[open]) {
 }
 
 @media (max-width: 700px) {
-    .section-nav-mobile-alarm:focus-visible {
-        outline-offset: -2px;
-    }
-
-    .section-nav-mobile-alarm[aria-expanded="true"] {
-        background: #dceaff;
-        box-shadow: inset 0 0 0 1px #a9c7f2;
-    }
-
     .section-nav:has(.section-nav-toggle[aria-expanded="false"]) .section-nav-mobile-alarm {
         margin-bottom: 5px;
-        border: 1px solid #dbe5f4;
     }
 
 }
@@ -3415,7 +3392,7 @@ body:has(#alarm-list-dialog[open]) {
     box-sizing: border-box;
     padding: 8px;
     border-right: 1px solid #dbe5f4;
-    background: #f5f8fd;
+    background: #fff;
     box-shadow: 0 3px 14px rgba(15, 42, 82, 0.15);
 }
 
@@ -3430,16 +3407,8 @@ body:has(#alarm-list-dialog[open]) {
 .platform-embedded .section-nav,
 .platform-embedded .section-status-strip:not([hidden]),
 .platform-embedded #alarm-list-dialog,
-.platform-embedded #portfolio-notice-dialog,
-body:not(.platform-modern) #platform-nav-toggle,
-body:not(.platform-modern) .platform-nav-links {
+.platform-embedded #portfolio-notice-dialog {
     display: none;
-}
-
-body:not(.platform-modern) .platform-nav {
-    bottom: auto;
-    border-bottom: 1px solid #dbe5f4;
-    border-bottom-right-radius: 14px;
 }
 
 .platform-nav:has(#platform-nav-toggle[aria-expanded="true"]) {
@@ -3462,38 +3431,45 @@ body:not(.platform-modern) .platform-nav {
     min-height: 38px;
     width: 100%;
     padding: 0;
-    border: 0;
-    border-radius: 8px;
-    background: transparent;
-    color: #23436b;
     font: inherit;
     font-size: 0.9rem;
     text-align: left;
     cursor: pointer;
 }
 
-.platform-nav a:hover,
-.platform-nav button:hover,
-.platform-nav a[aria-current="page"] {
-    background: #dceaff;
-    color: #174ba6;
+:is(.platform-nav, .section-nav) :is(a, button) {
+    box-sizing: border-box;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    background: transparent;
+    color: #174f9c;
 }
 
-.platform-nav :focus-visible {
+:is(.platform-nav, .section-nav) :is(a, button):is(:hover, [aria-current], [aria-expanded="true"], [aria-pressed="true"]) {
+    background: #eaf3ff;
+    color: #123e80;
+}
+
+:is(.platform-nav, .section-nav) :is(a, button):is([aria-current], [aria-expanded="true"], [aria-pressed="true"]) {
+    border-color: #73aeff;
+}
+
+:is(.platform-nav, .section-nav) :is(a, button):focus-visible {
     outline: 2px solid #2563eb;
-    outline-offset: -2px;
+    outline-offset: -3px;
 }
 
-.platform-nav svg {
+:is(.platform-nav, .section-nav) :is(a, button) svg {
     justify-self: center;
-    width: 21px;
-    height: 21px;
+    width: 20px;
+    height: 20px;
+    background: transparent;
 }
 
-.platform-nav svg:not(.platform-chip) {
+:is(.platform-nav, .section-nav) :is(a, button) svg:not(.platform-chip) {
     fill: none;
     stroke: currentColor;
-    stroke-width: 1.65;
+    stroke-width: 1.7;
     stroke-linecap: round;
     stroke-linejoin: round;
 }
@@ -3554,11 +3530,11 @@ body:not(.platform-modern) .platform-nav {
 }
 
 @media screen and (min-width: 701px) {
-    body.platform-modern {
+    body:has(.platform-nav:not([hidden])) {
         margin-left: 64px;
     }
 
-    .platform-modern .section-status-strip:not([hidden]) {
+    body:has(.platform-nav:not([hidden])) .section-status-strip:not([hidden]) {
         left: 55px;
     }
 }
@@ -3580,11 +3556,11 @@ body:not(.platform-modern) .platform-nav {
         bottom: 7px;
     }
 
-    body.platform-modern {
+    body:has(.platform-nav:not([hidden])) {
         margin-left: 58px;
     }
 
-    .platform-modern .section-status-strip:not([hidden]) {
+    body:has(.platform-nav:not([hidden])) .section-status-strip:not([hidden]) {
         left: 54px;
     }
 }

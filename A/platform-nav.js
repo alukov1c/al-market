@@ -50,7 +50,7 @@
 
     document.body.classList.toggle("platform-modern", !classic);
     document.body.classList.toggle("platform-embedded", embedded);
-    home.setAttribute("aria-pressed", String(!classic));
+    home.setAttribute("aria-pressed", String(classic));
     if (classic) setExpanded(false);
 
     if (page === selectedPage) return;
