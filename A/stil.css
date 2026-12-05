@@ -3417,16 +3417,19 @@ body:has(#alarm-list-dialog[open]) {
 
 .platform-nav-links {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
     gap: 2px;
+    overflow-x: hidden;
     overflow-y: auto;
-    scrollbar-width: thin;
+    scrollbar-width: none;
 }
 
 .platform-nav a,
 .platform-nav button {
     position: relative;
     display: grid;
-    grid-template-columns: 38px minmax(0, 1fr);
+    grid-template-columns: min(38px, 100%) minmax(0, 1fr);
     align-items: center;
     min-height: 38px;
     width: 100%;
@@ -3547,7 +3550,7 @@ body:has(#alarm-list-dialog[open]) {
 
     .platform-nav a,
     .platform-nav button {
-        grid-template-columns: 44px minmax(0, 1fr);
+        grid-template-columns: min(44px, 100%) minmax(0, 1fr);
         min-height: 44px;
     }
 
