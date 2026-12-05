@@ -20,6 +20,7 @@
   const pages = new Map([...navigation.querySelectorAll("[data-platform-page]")]
     .map(link => [link.dataset.platformPage, link]));
   const preference = "al-platform-classic";
+  const showLinkedPagesInFrame = false;
   let frame;
   let selectedPage;
   let classic = false;
@@ -39,7 +40,12 @@
 
   function showPlatformPage() {
     const requestedPage = new URLSearchParams(location.search).get("aplikacija");
-    const page = !classic && pages.has(requestedPage) ? requestedPage : "market";
+    const requestedLink = pages.get(requestedPage);
+    if (!showLinkedPagesInFrame && requestedLink && requestedPage !== "market") {
+      location.replace(requestedLink.href);
+      return;
+    }
+    const page = !classic && requestedLink ? requestedPage : "market";
     const embedded = page !== "market";
 
     document.body.classList.toggle("platform-modern", !classic);
@@ -106,9 +112,9 @@
   navigation.addEventListener("click", event => {
     const link = event.target.closest("[data-platform-page]");
     if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-
     const page = link.dataset.platformPage;
+    if (!showLinkedPagesInFrame && page !== "market") return;
+    event.preventDefault();
     if (page !== selectedPage) {
       const url = new URL(location.href);
       if (page === "market") url.searchParams.delete("aplikacija");
