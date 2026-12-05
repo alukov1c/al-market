@@ -2084,10 +2084,11 @@ body:has(.section-status-strip:not([hidden])) .section-nav a[href="#prviMeni"]::
         max-width: calc(100vw - 32px);
     }
 
-    .section-nav {
+    :is(.platform-nav, .section-nav) {
+        --mobile-nav-bottom: max(8px, env(safe-area-inset-bottom));
         top: auto;
-        bottom: max(8px, env(safe-area-inset-bottom));
-        max-height: calc(100dvh - 24px - env(safe-area-inset-bottom));
+        bottom: var(--mobile-nav-bottom);
+        max-height: calc(100dvh - var(--mobile-nav-bottom) - 8px);
     }
 
     .section-nav-toggle {
@@ -2346,9 +2347,8 @@ lazy-load.crypto-screener-widget {
         right: 0;
     }
 
-    body:has(.section-status-strip:not([hidden])) .section-nav {
-        bottom: calc(52px + env(safe-area-inset-bottom));
-        max-height: calc(100dvh - 65px - env(safe-area-inset-bottom));
+    body:has(.section-status-strip:not([hidden])) :is(.platform-nav, .section-nav) {
+        --mobile-nav-bottom: max(env(safe-area-inset-bottom), calc(8px + var(--market-status-height, 58px)));
     }
 
     #glavniDiv:has(~ .section-status-strip:not([hidden])) {
@@ -3544,18 +3544,10 @@ body:has(#alarm-list-dialog[open]) {
 
 @media screen and (max-width: 700px) {
     .platform-nav {
-        --platform-nav-bottom: max(8px, env(safe-area-inset-bottom));
-        top: auto;
-        bottom: var(--platform-nav-bottom);
-        max-height: calc(100dvh - var(--platform-nav-bottom) - 8px);
         width: 54px;
         padding: 4px;
         border: 1px solid #dbe5f4;
         border-radius: 0 12px 12px 0;
-    }
-
-    body:has(.section-status-strip:not([hidden])) .platform-nav {
-        --platform-nav-bottom: calc(8px + var(--market-status-height, 58px));
     }
 
     .platform-nav:not(:has(#platform-nav-toggle[aria-expanded="true"])) :is(#platform-home, .platform-nav-links) {
