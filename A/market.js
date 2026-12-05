@@ -1761,13 +1761,13 @@ const previousSectionIds = new Map([
 function positionPortfolioNotice() {
   if (!portfolioNoticeDialog.open) return;
   const anchor = portfolioLink.getBoundingClientRect();
-  portfolioNoticeDialog.style.left = sectionNavigation.getBoundingClientRect().right + 8 + "px";
+  portfolioNoticeDialog.style.right = window.innerWidth - sectionNavigation.getBoundingClientRect().left + 8 + "px";
   const top = Math.min(anchor.top, window.innerHeight - portfolioNoticeDialog.offsetHeight - 8);
   portfolioNoticeDialog.style.top = Math.max(8, top) + "px";
 }
 
 function syncPortfolioNoticeDialog() {
-  const showNotice = window.location.hash === portfolioLink.hash && !portfolioNotice.hidden;
+  const showNotice = !dashboard.inert && window.location.hash === portfolioLink.hash && !portfolioNotice.hidden;
   if (showNotice) {
     const noticeCopy = portfolioNotice.cloneNode(true);
     noticeCopy.querySelectorAll("[hidden]").forEach(element => element.remove());
@@ -1822,7 +1822,7 @@ function showCurrentSection(moveFocus = false) {
   if (activePanel || (moveFocus && !showPortfolioNotice)) {
     window.scrollTo(0, 0);
     if (moveFocus) {
-      (activePanel ?? document.getElementById("prviMeni")).focus({ preventScroll: true });
+      (activePanel ?? dashboard).focus({ preventScroll: true });
     }
   }
   for (const link of sectionLinks) {
