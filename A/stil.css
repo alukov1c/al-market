@@ -2084,13 +2084,6 @@ body:has(.section-status-strip:not([hidden])) .section-nav a[href="#prviMeni"]::
         max-width: calc(100vw - 32px);
     }
 
-    :is(.platform-nav, .section-nav) {
-        --mobile-nav-bottom: max(8px, env(safe-area-inset-bottom));
-        top: auto;
-        bottom: var(--mobile-nav-bottom);
-        max-height: calc(100dvh - var(--mobile-nav-bottom) - 8px);
-    }
-
     .section-nav-toggle {
         display: grid;
         order: 1;
@@ -3543,6 +3536,13 @@ body:has(#alarm-list-dialog[open]) {
 }
 
 @media screen and (max-width: 700px) {
+    :is(.platform-nav, .section-nav) {
+        --mobile-nav-bottom: max(8px, env(safe-area-inset-bottom));
+        top: auto;
+        bottom: var(--mobile-nav-bottom);
+        max-height: calc(100dvh - var(--mobile-nav-bottom) - 8px);
+    }
+
     .platform-nav {
         width: 54px;
         padding: 4px;
@@ -3552,6 +3552,10 @@ body:has(#alarm-list-dialog[open]) {
 
     .platform-nav:not(:has(#platform-nav-toggle[aria-expanded="true"])) :is(#platform-home, .platform-nav-links) {
         display: none;
+    }
+
+    .platform-nav:has(#platform-nav-toggle[aria-expanded="false"]) > a {
+        margin-bottom: 5px;
     }
 
     .platform-nav > :is(a, button) {
