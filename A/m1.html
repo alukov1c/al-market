@@ -7,6 +7,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>A-L market - portfolio monitor && analiza tržišta </title>
     <link rel="stylesheet" href="stil.css">
+    <link rel="stylesheet" href="market-status.css">
     <link rel="preconnect" href="https://s3.tradingview.com">
     <link rel="preconnect" href="https://widgets.tradingview-widget.com" crossorigin>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
@@ -1672,30 +1673,14 @@
     </div>
 
     <aside class="section-status-strip" aria-label="Sažetak tržišta i FX sesija">
-        <button id="open-alarm-list" type="button" aria-haspopup="dialog" aria-label="Alarmi za cenu" title="Alarmi za cenu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></button>
         <time id="sectionStatusClock"></time>
-        <div class="section-status-scroll" tabindex="0" aria-label="Tržišta i FX sesije">
-            <div class="section-status-track">
-                <div class="section-status-market-window">
-                    <div class="section-status-markets">
-                        <span class="market-status-item" data-market-status="gold"><span class="market-status-dot" aria-hidden="true"></span>Zlato</span>
-                        <span class="market-status-item" data-market-status="brent"><span class="market-status-dot" aria-hidden="true"></span>Brent</span>
-                        <span class="market-status-item" data-market-status="crypto"><span class="market-status-dot" aria-hidden="true"></span>Kripto</span>
-                        <span class="market-status-item" data-market-status="forex"><span class="market-status-dot" aria-hidden="true"></span>Forex</span>
-                        <span class="market-status-item" data-market-status="nasdaq"><span class="market-status-dot" aria-hidden="true"></span>Nasdaq</span>
-                        <strong>FX sesije</strong>
-                    </div>
-                </div>
-                <div class="section-status-session-window">
-                    <div class="section-status-sessions">
-                        <span class="market-status-item" data-summary-session="sydney"><span class="market-status-dot" aria-hidden="true"></span>Sidnej <span class="session-strip-times"><span class="session-local-time"></span><span class="session-transition-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4H5v16h7m-3-8h11m-4-4 4 4-4 4"/></svg></span><span class="session-transition-time"></span></span></span>
-                        <span class="market-status-item" data-summary-session="tokyo"><span class="market-status-dot" aria-hidden="true"></span>Tokio <span class="session-strip-times"><span class="session-local-time"></span><span class="session-transition-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4H5v16h7m-3-8h11m-4-4 4 4-4 4"/></svg></span><span class="session-transition-time"></span></span></span>
-                        <span class="market-status-item" data-summary-session="london"><span class="market-status-dot" aria-hidden="true"></span>London <span class="session-strip-times"><span class="session-local-time"></span><span class="session-transition-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4H5v16h7m-3-8h11m-4-4 4 4-4 4"/></svg></span><span class="session-transition-time"></span></span></span>
-                        <span class="market-status-item" data-summary-session="newYork"><span class="market-status-dot" aria-hidden="true"></span>Njujork <span class="session-strip-times"><span class="session-local-time"></span><span class="session-transition-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4H5v16h7m-3-8h11m-4-4 4 4-4 4"/></svg></span><span class="session-transition-time"></span></span></span>
-                    </div>
-                </div>
-            </div>
-        </div>
+        <span class="section-status-app" title="Trenutno otvorena aplikacija: A-L market">
+            <span>Trenutno otvorena aplikacija:</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18M6 16l5-6 4 3 6-8m-5 0h5v5"/></svg>
+            A-L market
+        </span>
+        <al-market-status class="section-status-scroll" data-market-layout></al-market-status>
+        <button id="open-alarm-list" type="button" aria-haspopup="dialog" aria-label="Alarmi za cenu" title="Alarmi za cenu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></button>
         <button id="refresh-market-page" type="button" aria-label="Osveži stranicu" title="Osveži stranicu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6"/></svg></button>
     </aside>
 
@@ -1822,6 +1807,7 @@
     <script src="price-alarms.js"></script>
     <script src="portfolio.js"></script>
     <script src="platform-nav.js"></script>
+    <script src="market-status.js"></script>
     <script src="market.js"></script>
 
 </body>

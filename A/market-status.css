@@ -1,0 +1,42 @@
+al-market-status:not([data-market-layout]) {
+    display: block;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+    color: #174f9c;
+    white-space: nowrap;
+}
+
+al-market-status:not([data-market-layout]) :is(.section-status-track, .section-status-markets, .section-status-sessions, .market-status-item, .session-strip-times) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+}
+
+al-market-status:not([data-market-layout]) .market-status-dot {
+    width: 0.55em;
+    height: 0.55em;
+    border-radius: 50%;
+    background: #b45309;
+}
+
+al-market-status:not([data-market-layout]) .is-open .market-status-dot {
+    background: #15803d;
+}
+
+al-market-status:not([data-market-layout]) .session-transition-icon svg {
+    width: 1em;
+    height: 1em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+}
+
+al-market-status:not([data-market-layout]) .session-transition-icon.is-closing svg {
+    transform: scaleX(-1);
+}
+
+al-market-status:focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: -2px;
+}

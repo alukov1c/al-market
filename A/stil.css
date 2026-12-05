@@ -2318,7 +2318,7 @@ lazy-load.crypto-screener-widget {
     gap: 0.55rem;
     padding: 0.55rem 0.9rem calc(0.55rem + env(safe-area-inset-bottom));
     border-top: 1px solid #c9dbf3;
-    background: linear-gradient(90deg, #eaf3ff, #fff);
+    background: #fff;
     box-shadow: 0 -3px 12px rgba(30, 64, 117, 0.12);
     color: #23436b;
     white-space: nowrap;
@@ -3544,8 +3544,26 @@ body:has(#alarm-list-dialog[open]) {
 
 @media screen and (max-width: 700px) {
     .platform-nav {
+        --platform-nav-bottom: max(8px, env(safe-area-inset-bottom));
+        top: auto;
+        bottom: var(--platform-nav-bottom);
+        max-height: calc(100dvh - var(--platform-nav-bottom) - 8px);
         width: 54px;
         padding: 4px;
+        border: 1px solid #dbe5f4;
+        border-radius: 0 12px 12px 0;
+    }
+
+    body:has(.section-status-strip:not([hidden])) .platform-nav {
+        --platform-nav-bottom: calc(8px + var(--market-status-height, 58px));
+    }
+
+    .platform-nav:not(:has(#platform-nav-toggle[aria-expanded="true"])) :is(#platform-home, .platform-nav-links) {
+        display: none;
+    }
+
+    .platform-nav > :is(a, button) {
+        flex: none;
     }
 
     .platform-nav a,
@@ -3559,11 +3577,54 @@ body:has(#alarm-list-dialog[open]) {
         bottom: 7px;
     }
 
-    body:has(.platform-nav:not([hidden])) {
-        margin-left: 58px;
+}
+
+
+.platform-modern .section-status-strip:not([hidden]),
+.platform-hosted .section-status-strip:not([hidden]) {
+    display: none;
+}
+
+.section-status-app {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 0.35em;
+}
+
+.section-status-app svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+@media screen and (max-width: 700px) {
+    .section-status-strip:not([hidden]) {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
     }
 
-    body:has(.platform-nav:not([hidden])) .section-status-strip:not([hidden]) {
-        left: 54px;
+    .section-status-app {
+        min-width: 0;
+        font-size: 0.7rem;
+    }
+
+    .section-status-app > span {
+        white-space: normal;
+    }
+
+    .section-status-strip .section-status-scroll {
+        grid-row: 2;
+        grid-column: 1 / -1;
+    }
+
+    #refresh-market-page {
+        grid-row: 1;
+        grid-column: 3;
     }
 }

@@ -387,12 +387,22 @@
   try {
     if (localStorage.getItem(statusStripKey) === "off") statusStripMode = "off";
   } catch { /* Keep the default if storage is unavailable. */ }
-  statusStrip.hidden = statusStripMode === "off";
+  function syncStatusStrip() {
+    statusStrip.hidden = statusStripMode === "off"
+      || document.body.classList.contains("platform-modern")
+      || document.body.classList.contains("platform-hosted");
+  }
+
+  new MutationObserver(syncStatusStrip).observe(document.body, {
+    attributes: true, attributeFilter: ["class"]
+  });
+  syncStatusStrip();
   for (const radio of settings.querySelectorAll('input[name="status-strip"]')) {
     radio.checked = radio.value === statusStripMode;
     radio.addEventListener("change", () => {
       if (!radio.checked) return;
-      statusStrip.hidden = radio.value === "off";
+      statusStripMode = radio.value;
+      syncStatusStrip();
       try { localStorage.setItem(statusStripKey, radio.value); }
       catch { /* The choice still applies to this page. */ }
     });
@@ -658,7 +668,9 @@
   mobileAlarmLayout.addEventListener("change", renderAlarmCards);
   const refreshAlarms = get("refresh-price-alarms");
   new ResizeObserver(() => {
-    alarmList.style.setProperty("--status-strip-height", statusStrip.getBoundingClientRect().height + "px");
+    const height = statusStrip.getBoundingClientRect().height + "px";
+    alarmList.style.setProperty("--status-strip-height", height);
+    document.body.style.setProperty("--market-status-height", height);
   }).observe(statusStrip);
   const alarmListStatus = get("alarm-list-status");
 

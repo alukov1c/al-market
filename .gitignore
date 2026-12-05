@@ -26,6 +26,8 @@
 !/A/analysis-runner.js
 !/A/analysis-runner.test.js
 !/A/market.js
+!/A/market-status.js
+!/A/market-status.css
 !/A/platform-nav.js
 !/A/price-alarms.js
 !/A/portfolio.js

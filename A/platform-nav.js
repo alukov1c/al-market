@@ -99,6 +99,15 @@
     }
   });
 
+  const mobileLayout = window.matchMedia("(max-width: 700px)");
+  function positionToggle() {
+    if (mobileLayout.matches) links.after(toggle);
+    else links.before(toggle);
+  }
+
+  positionToggle();
+  mobileLayout.addEventListener("change", positionToggle);
+
   toggle.addEventListener("click", () => {
     setExpanded(toggle.getAttribute("aria-expanded") !== "true");
   });
