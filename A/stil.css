@@ -3432,11 +3432,11 @@ body:has(#alarm-list-dialog[open]) {
 .platform-embedded #alarm-list-dialog,
 .platform-embedded #portfolio-notice-dialog,
 body:not(.platform-modern) #platform-nav-toggle,
-body:not(.platform-modern) .platform-nav-links {
+#platform-nav-toggle[aria-expanded="false"] + .platform-nav-links {
     display: none;
 }
 
-body:not(.platform-modern) .platform-nav {
+.platform-nav:not(:has(#platform-nav-toggle[aria-expanded="true"])) {
     bottom: auto;
     border-bottom: 1px solid #dbe5f4;
     border-bottom-right-radius: 14px;

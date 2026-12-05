@@ -17,7 +17,7 @@
   const title = document.getElementById("platform-content-title");
   const source = document.getElementById("platform-content-source");
   const dashboard = document.getElementById("glavniDiv");
-  const pages = new Map([...links.querySelectorAll("[data-platform-page]")]
+  const pages = new Map([...navigation.querySelectorAll("[data-platform-page]")]
     .map(link => [link.dataset.platformPage, link]));
   const preference = "al-platform-classic";
   let frame;
@@ -103,7 +103,7 @@
     toggle.focus();
   });
 
-  links.addEventListener("click", event => {
+  navigation.addEventListener("click", event => {
     const link = event.target.closest("[data-platform-page]");
     if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
@@ -119,6 +119,7 @@
       window.dispatchEvent(new Event("popstate"));
       window.scrollTo(0, 0);
     }
+    if (links.contains(link)) toggle.focus({ preventScroll: true });
     setExpanded(false);
   });
 
