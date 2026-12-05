@@ -3421,6 +3421,8 @@ body:has(#alarm-list-dialog[open]) {
 
 .platform-nav[hidden],
 #platform-content[hidden],
+.platform-hosted #odabirAplikacije,
+.platform-hosted #glavniDiv #prviMeni,
 .platform-modern #odabirAplikacije,
 .platform-modern #glavniDiv #prviMeni,
 #glavniDiv.is-section-view #odabirAplikacije,

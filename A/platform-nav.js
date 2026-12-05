@@ -1,5 +1,15 @@
 (() => {
   const navigation = document.querySelector(".platform-nav");
+  const firebaseOrigins = new Set(["https://a-lukovic.web.app", "https://a-lukovic.firebaseapp.com"]);
+  const embeddedView = "al-platform";
+  const referrerOrigin = document.referrer && new URL(document.referrer).origin;
+  if (window.parent !== window &&
+      (firebaseOrigins.has(referrerOrigin) ||
+        new URLSearchParams(location.search).get(embeddedView) === "embedded")) {
+    document.body.classList.add("platform-hosted");
+    return;
+  }
+
   const home = document.getElementById("platform-home");
   const toggle = document.getElementById("platform-nav-toggle");
   const links = document.getElementById("platform-nav-links");
@@ -54,7 +64,11 @@
       source.href = link.href;
       frame = document.createElement("iframe");
       frame.title = title.textContent;
-      frame.src = link.href;
+      const frameUrl = new URL(link.href);
+      if (firebaseOrigins.has(frameUrl.origin)) {
+        frameUrl.searchParams.set(embeddedView, "embedded");
+      }
+      frame.src = frameUrl.href;
       content.append(frame);
     }
   }
