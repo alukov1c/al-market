@@ -2340,7 +2340,8 @@ lazy-load.crypto-screener-widget {
         right: 0;
     }
 
-    body:has(.section-status-strip:not([hidden])) :is(.platform-nav, .section-nav) {
+    body:has(.section-status-strip:not([hidden])) .section-nav,
+    body:not(.platform-modern, .platform-hosted, .platform-embedded):has(.section-status-strip:not([hidden])) .platform-nav {
         --mobile-nav-bottom: max(env(safe-area-inset-bottom), calc(8px + var(--market-status-height, 58px)));
     }
 
@@ -3556,6 +3557,12 @@ body:has(#platform-home[aria-pressed="true"]) #glavniDiv #prviMeni,
 
     .platform-nav:has(#platform-nav-toggle[aria-expanded="false"]) > a {
         margin-bottom: 5px;
+    }
+
+    .platform-nav-links {
+        flex: 0 1 auto;
+        align-content: start;
+        overscroll-behavior-y: contain;
     }
 
     .platform-nav > :is(a, button) {
