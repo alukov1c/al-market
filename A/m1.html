@@ -325,6 +325,15 @@
                 <p id="xauChange" title="Promena za poslednja 24 sata"><span class="change-value">—</span></p>
             </div>
 
+            <div class="instrument" data-market-instrument="xauchf">
+                <div class="instrument-title">
+                    <p title="XAU/USD × USD/CHF · Gold API i Yahoo Finance">XAU/CHF</p>
+                    <svg class="coin-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="#eab545" stroke="#976000" stroke-width="1.15" stroke-linejoin="round" d="M9 4h6l2 6H7zm-5 9h6l2 6H2zm10 0h6l2 6H12z"/></svg>
+                </div>
+                <p id="xauchfPrice"><span class="price-value">—</span></p>
+                <p id="xauchfChange" title="Promena od prethodne kotacije"><span class="change-value">—</span></p>
+            </div>
+
             <div class="instrument" data-market-instrument="eth">
 
                 <div class="instrument-title">
@@ -809,6 +818,10 @@
                                                                                         "displayName": "Gold"
                                                                                     },
                                                                                     {
+                                                                                        "name": "OANDA:XAUCHF",
+                                                                                        "displayName": "Gold(CHF)"
+                                                                                    },
+                                                                                    {
                                                                                         "name": "ICMARKETS:XBRUSD",
                                                                                         "displayName": "XBR Brent Oil"
                                                                                     },
@@ -994,6 +1007,11 @@
                         aria-controls="activeTradingViewChart" data-chart="xau">
                         <span class="chart-symbol-icon chart-symbol-icon--gold" aria-hidden="true">●</span>
                         <span>XAU</span>
+                    </button>
+                    <button class="chart-symbol is-active" type="button" role="tab" aria-selected="true"
+                        aria-controls="activeTradingViewChart" data-chart="xauchf">
+                        <span class="chart-symbol-icon chart-symbol-icon--gold" aria-hidden="true">●</span>
+                        <span>XAUCHF</span>
                     </button>
                     <button class="chart-symbol" type="button" role="tab" aria-selected="false"
                         aria-controls="activeTradingViewChart" data-chart="xbr">
@@ -1782,6 +1800,7 @@
                 <fieldset>
                     <legend>Instrumenti u pregledu tržišta</legend>
                     <label><input type="radio" name="market-layout" value="gold" checked> BTC, XAU i ETH</label>
+                    <label><input type="radio" name="market-layout" value="gold-chf"> BTC, XAU/CHF i ETH</label>
                     <label><input type="radio" name="market-layout" value="crypto"> BTC, ETH i SOL</label>
                 </fieldset>
             </section>

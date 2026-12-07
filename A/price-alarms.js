@@ -320,11 +320,14 @@
 
   function applyMarketLayout(layout) {
     market.dataset.marketLayout = layout;
-    const gold = layout === "gold";
+    const gold = layout !== "crypto";
     marketSection.querySelectorAll("[data-market-analysis]").forEach(item => {
       item.hidden = item.dataset.marketAnalysis !== (gold ? "xau" : "sol");
+      if (item.dataset.marketAnalysis === "xau") {
+        item.textContent = item.textContent.replace(/^XAU(?:\/CHF)?/, layout === "gold-chf" ? "XAU/CHF" : "XAU");
+      }
     });
-    const names = gold ? "BTC, XAU i ETH" : "BTC, ETH i SOL";
+    const names = layout === "gold-chf" ? "BTC, XAU/CHF i ETH" : gold ? "BTC, XAU i ETH" : "BTC, ETH i SOL";
     marketLink.title = names + " · Live i analiza";
     marketLink.querySelector("span").textContent = marketLink.title;
     marketSection.setAttribute("aria-label", names + ", Live i analiza");
@@ -368,7 +371,8 @@
   const layouts = settings.querySelectorAll('input[name="market-layout"]');
   let layout = "gold";
   try {
-    if (localStorage.getItem(layoutKey) === "crypto") layout = "crypto";
+    const savedLayout = localStorage.getItem(layoutKey);
+    if (savedLayout === "crypto" || savedLayout === "gold-chf") layout = savedLayout;
   } catch { /* Use the default when storage is unavailable. */ }
   layouts.forEach(radio => {
     radio.checked = radio.value === layout;

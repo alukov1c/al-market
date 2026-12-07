@@ -251,6 +251,45 @@ app.get("/api/market/xau", async (_req, res) => {
   res.json(goldQuote);
 });
 
+let goldChfQuote = null;
+let goldChfRequest = null;
+let goldChfRequestedAt = 0;
+
+async function refreshGoldChfQuote() {
+  if (!goldChfRequest && Date.now() - goldChfRequestedAt >= 30000) {
+    goldChfRequestedAt = Date.now();
+    goldChfRequest = (async () => {
+      const [, response] = await Promise.all([
+        refreshGoldQuote(),
+        fetch("https://query1.finance.yahoo.com/v8/finance/chart/CHF=X?range=1d&interval=1m", {
+          signal: AbortSignal.timeout(8000)
+        })
+      ]);
+      if (!response.ok) throw Error("USD/CHF HTTP " + response.status);
+      const { chart } = await response.json();
+      const { regularMarketPrice: rate, regularMarketTime: time } = chart?.result?.[0]?.meta ?? {};
+      if (!goldQuote || !Number.isFinite(rate) || rate <= 0 || !Number.isFinite(time) || time <= 0) {
+        throw Error("Neispravna XAU/CHF kotacija");
+      }
+      const price = goldQuote.price * rate;
+      const updatedAt = Math.min(goldQuote.updatedAt, time * 1000);
+      if (goldChfQuote?.price === price && goldChfQuote.updatedAt === updatedAt) return;
+      goldChfQuote = {
+        price,
+        updatedAt,
+        tickChangePercent: goldChfQuote ? (price / goldChfQuote.price - 1) * 100 : null
+      };
+    })().catch(error => console.warn("XAU/CHF:", error.message)).finally(() => { goldChfRequest = null; });
+  }
+  await goldChfRequest;
+}
+
+app.get("/api/market/xauchf", async (_req, res) => {
+  await refreshGoldChfQuote();
+  if (!goldChfQuote) return res.status(503).json({ error: "XAU/CHF kotacija trenutno nije dostupna." });
+  res.json(goldChfQuote);
+});
+
 const baseCache = new Map();
 async function fetchMarketBasePrice(symbol, days) {
   const key = symbol + ':' + days;

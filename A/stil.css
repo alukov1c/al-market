@@ -2540,7 +2540,9 @@ lazy-load.crypto-screener-widget {
     }
 }
 
-#market[data-market-layout="gold"] [data-market-instrument="sol"],
+#market:not([data-market-layout="crypto"]) [data-market-instrument="sol"],
+#market[data-market-layout="gold-chf"] [data-market-instrument="xau"],
+#market:not([data-market-layout="gold-chf"]) [data-market-instrument="xauchf"],
 #market[data-market-layout="crypto"] [data-market-instrument="xau"],
 .market-settings-panel[hidden],
 [data-market-analysis][hidden] {

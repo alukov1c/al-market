@@ -343,10 +343,27 @@ const analysisState = {
 
 const MARKET_SYMBOLS = ["btc", "eth", "sol"];
 function getVisibleCryptoSymbols() {
-  return document.getElementById("market").dataset.marketLayout === "gold" ? ["btc", "eth"] : MARKET_SYMBOLS;
+  return document.getElementById("market").dataset.marketLayout === "crypto" ? MARKET_SYMBOLS : ["btc", "eth"];
 }
 const marketDisplaySection = document.getElementById("market-section");
 let goldQuoteIsFresh = false;
+let goldChfQuote = null;
+let goldChfRequest = null;
+
+function refreshGoldChfQuote() {
+  if (document.getElementById("market").dataset.marketLayout !== "gold-chf" || goldChfRequest) return;
+  goldChfRequest = fetch("/api/market/xauchf", { signal: AbortSignal.timeout(15000) })
+    .then(response => response.ok ? response.json() : null)
+    .catch(() => null)
+    .then(quote => {
+      goldChfQuote = quote;
+      updateMarketInstrument("xauchf", quote?.price, quote?.tickChangePercent);
+      if (analysisState.lastMarketTick) updateMarketStateFromTick(analysisState.lastMarketTick);
+    })
+    .finally(() => { goldChfRequest = null; });
+}
+setInterval(refreshGoldChfQuote, 30000);
+refreshGoldChfQuote();
 marketDisplaySection.addEventListener("gold-quote", event => {
   const quote = event.detail;
   const changePercent = quote?.changePercent ?? quote?.tickChangePercent;
@@ -355,6 +372,7 @@ marketDisplaySection.addEventListener("gold-quote", event => {
   updateMarketInstrument("xau", quote?.price, changePercent);
 });
 marketDisplaySection.addEventListener("market-layout-change", () => {
+  refreshGoldChfQuote();
   refreshMarketAnalysis();
   if (analysisState.lastMarketTick) updateMarketStateFromTick(analysisState.lastMarketTick);
 });
@@ -381,8 +399,9 @@ function updateMarketStateFromTick(market) {
     updateMarketInstrument(symbol, item.price, item.changePercent);
     analysisState[`${symbol}Current`] = item.price;
   });
-  const goldSelected = document.getElementById("market").dataset.marketLayout === "gold";
-  setLiveStatus(freshCount === getVisibleCryptoSymbols().length && (!goldSelected || goldQuoteIsFresh));
+  const layout = document.getElementById("market").dataset.marketLayout;
+  const goldFresh = layout === "gold-chf" ? Date.now() - goldChfQuote?.updatedAt < 120000 : goldQuoteIsFresh;
+  setLiveStatus(freshCount === getVisibleCryptoSymbols().length && (layout === "crypto" || goldFresh));
 }
 setInterval(() => {
   if (analysisState.lastMarketTick) updateMarketStateFromTick(analysisState.lastMarketTick);
@@ -696,6 +715,14 @@ const tradingViewCharts = {
         symbol: "OANDA:XAUUSD",
         href: "https://www.tradingview.com/symbols/XAUUSD/?exchange=OANDA",
         label: "XAU grafik"
+    },
+    xauchf: {
+        title: "Grafik - Zlato u CHF - XAUCHF",
+        analysisTitle: "XAUCHF tehnička analiza",
+        analysisEnglishTitle: "XAUCHF Analysis on TradingView",
+        symbol: "OANDA:XAUCHF",
+        href: "https://www.tradingview.com/symbols/XAUCHF/?exchange=OANDA",
+        label: "XAUCHF grafik"
     },
     xbr: {
         title: "Grafik - Nafta - XBR",
