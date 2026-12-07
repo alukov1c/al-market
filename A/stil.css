@@ -3175,7 +3175,7 @@ body:has(#alarm-list-dialog[open]) {
     gap: 0.9rem;
 }
 
-#alarm-cards[data-count="2"] {
+#alarm-cards:is([data-count="2"], [data-count="4"]) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
@@ -3196,6 +3196,10 @@ body:has(#alarm-list-dialog[open]) {
     width: 1px;
     background: #b7c8de;
     box-shadow: 2px 0 4px rgba(30, 64, 117, 0.18);
+}
+
+#alarm-cards[data-count="4"] > .alarm-card:nth-child(3)::before {
+    display: none;
 }
 
 #alarm-cards[data-count="3"] > .alarm-card:nth-child(2)::before {
@@ -3248,7 +3252,7 @@ body:has(#alarm-list-dialog[open]) {
 }
 
 @media (max-width: 560px) {
-    #alarm-cards:is([data-count="2"], [data-count="3"]) {
+    #alarm-cards:is([data-count="2"], [data-count="3"], [data-count="4"]) {
         grid-template-columns: minmax(0, 1fr);
         gap: 0.5rem;
     }

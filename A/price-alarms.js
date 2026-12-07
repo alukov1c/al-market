@@ -2,7 +2,8 @@
   const instruments = {
     btc: { label: "BTC", unit: "USDT", source: "Binance", icon: "ico/bitcoin-btc-logo.png" },
     eth: { label: "ETH", unit: "USDT", source: "Binance", icon: "ico/ethereum-eth-logo.png" },
-    xau: { label: "XAU", unit: "USD", source: "Gold API" }
+    xau: { label: "XAU", unit: "USD", source: "Gold API" },
+    xauchf: { label: "XAU/CHF", unit: "CHF", source: "Gold API × USD/CHF (Yahoo Finance)" }
   };
   const melodies = {
     napredak: { direction: "above", notes: [60, 64, 67, 72], beat: 0.24, wave: "sine" },
@@ -60,7 +61,7 @@
   let oscillator = null;
   let soundTimer = null;
   let soundEndsAt = 0;
-  let goldRequest = null;
+  const goldRequests = new Map();
   let preview = null;
   let previewTimer;
   let previewGeneration = 0;
@@ -81,7 +82,7 @@
 
   function currentQuote(symbol) {
     const quote = quotes.get(symbol);
-    const maxAge = symbol === "xau" ? 120000 : 30000;
+    const maxAge = ["xau", "xauchf"].includes(symbol) ? 120000 : 30000;
     return quote && quote.updatedAt >= Date.now() - maxAge ? quote : null;
   }
 
@@ -342,21 +343,27 @@
   }
 
   function refreshGold() {
-    if (goldRequest) return goldRequest;
-    if (!((alarmList.open && alarms.has("xau")) || market.dataset.marketLayout === "gold" || alarms.get("xau")?.enabled || currentAlert?.symbol === "xau" ||
-        (settings.open && fields.symbol.value === "xau"))) return;
-    goldRequest = fetch("/api/market/xau", { signal: AbortSignal.timeout(12000) })
+    return Promise.all([refreshMetalQuote("xau"), refreshMetalQuote("xauchf")]);
+  }
+
+  function refreshMetalQuote(symbol) {
+    if (goldRequests.has(symbol)) return goldRequests.get(symbol);
+    const showingUsdGold = symbol === "xau" && market.dataset.marketLayout === "gold";
+    if (!(showingUsdGold || (alarmList.open && alarms.has(symbol)) || alarms.get(symbol)?.enabled ||
+        currentAlert?.symbol === symbol || (settings.open && fields.symbol.value === symbol))) return;
+    const request = fetch("/api/market/" + symbol, { signal: AbortSignal.timeout(15000) })
       .then(response => response.ok ? response.json() : null)
-      .then(quote => acceptQuote("xau", quote))
+      .then(quote => acceptQuote(symbol, quote))
       .catch(() => {})
       .finally(() => {
-        goldRequest = null;
-        publishGoldQuote();
+        goldRequests.delete(symbol);
+        if (symbol === "xau") publishGoldQuote();
         renderQuote();
         renderAlert();
         if (alarmList.open) updateAlarmCardPrices();
       });
-    return goldRequest;
+    goldRequests.set(symbol, request);
+    return request;
   }
 
   const categories = settings.querySelectorAll(".market-settings-nav button");
@@ -633,7 +640,7 @@
         const message = get("alarm-list-status");
         message.textContent = "Osvežavanje kotacije…";
         try {
-          if (symbol === "xau") await refreshGold();
+          if (symbol === "xau" || symbol === "xauchf") await refreshMetalQuote(symbol);
           else await refreshCryptoQuotes(symbol);
           message.textContent = currentQuote(symbol) ? "Kotacija je proverena." : "Sveža kotacija nije dostupna.";
         } catch {
